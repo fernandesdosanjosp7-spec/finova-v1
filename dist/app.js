@@ -1,0 +1,90 @@
+import {levels} from './questions.js';
+import {icon} from './icons.js';
+import {mountFinance} from './finance.js';
+import {STORAGE_KEY,emptyProgress,normalizeProgress,countLevel,currentLevel,isUnlocked,recordAnswer,streak} from './progress.js';
+
+const main=document.querySelector('#main');
+const lesson=document.querySelector('#lesson-dialog');
+let progress=emptyProgress();
+try{progress=normalizeProgress(JSON.parse(localStorage.getItem(STORAGE_KEY)),levels);}catch{}
+let toastTimer;
+let financeView;
+function toast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3600);}
+function reconcileProgress(value){
+ const saved=normalizeProgress(value,levels);
+ progress=normalizeProgress({mastered:[...progress.mastered,...saved.mastered],practiceDays:[...progress.practiceDays,...saved.practiceDays]},levels);
+}
+function refreshStoredProgress(){try{reconcileProgress(JSON.parse(localStorage.getItem(STORAGE_KEY)));}catch{}}
+function saveProgress(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));}catch{toast('O navegador não permitiu salvar. Mantenha esta página aberta para continuar.');}}
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+
+const gardenArt=`<svg viewBox="0 0 340 280" fill="none" aria-hidden="true"><defs><linearGradient id="pot" x1="145" y1="182" x2="240" y2="251" gradientUnits="userSpaceOnUse"><stop stop-color="#D48C60"/><stop offset="1" stop-color="#C57A52"/></linearGradient><linearGradient id="coin" x1="74" y1="150" x2="124" y2="195" gradientUnits="userSpaceOnUse"><stop stop-color="#EAC78C"/><stop offset="1" stop-color="#D9B675"/></linearGradient></defs><circle cx="187" cy="137" r="105" fill="#E1E9D5" opacity=".65"/><path d="M77 216c-33-46-16-116 31-143 34-20 92-18 125 7" stroke="#CAD6B9" stroke-width="1" stroke-dasharray="4 6"/><ellipse cx="185" cy="253" rx="108" ry="10" fill="#D7DFCA" opacity=".75"/><path d="M188 184c0-48-6-84 6-125" stroke="#607B44" stroke-width="5" stroke-linecap="round"/><path d="M191 114c-29 0-52-19-57-47 32-4 59 16 57 47Z" fill="#90A86A"/><path d="M191 114c-7-18-23-29-43-37" stroke="#738E50" stroke-width="1.5"/><path d="M189 141c26-5 47-28 43-53-32 2-48 23-43 53Z" fill="#6E8B4D"/><path d="M189 141c10-21 21-34 33-42" stroke="#8BA363" stroke-width="1.5"/><path d="M192 80c22-3 38-22 34-46-26 4-39 24-34 46Z" fill="#738E50"/><path d="M193 77c7-16 13-26 23-34" stroke="#A1B67C" stroke-width="1.5"/><path d="M186 164c-25 1-43-13-47-35 26-3 47 10 47 35Z" fill="#A6B981"/><path d="m162 190 9 51c1 8 6 12 15 12h29c8 0 13-5 14-12l9-51" fill="url(#pot)"/><path d="m174 195 7 44" stroke="#E5A47B" stroke-width="2" opacity=".6"/><rect x="155" y="177" width="91" height="18" rx="6" fill="#D89970"/><path d="M161 181h78" stroke="#E9B18B" stroke-width="2" opacity=".7"/><ellipse cx="114" cy="229" rx="32" ry="8" fill="#D6BC87"/><path d="M82 220v10c0 5 14 9 32 9s32-4 32-9v-10" fill="#D3B578"/><ellipse cx="114" cy="220" rx="32" ry="8" fill="#E8C98F"/><path d="M84 208v10c0 5 14 9 32 9s32-4 32-9v-10" fill="#D9BB7C"/><ellipse cx="116" cy="208" rx="32" ry="8" fill="#EED3A0"/><path d="M85 197v10c0 5 14 9 32 9s32-4 32-9v-10" fill="#D4B77D"/><ellipse cx="117" cy="197" rx="32" ry="8" fill="#E9CD97"/><g transform="rotate(-20 91 169)"><ellipse cx="92" cy="166" rx="27" ry="34" fill="#C9A666"/><ellipse cx="96" cy="166" rx="25" ry="34" fill="url(#coin)"/><ellipse cx="96" cy="166" rx="19" ry="27" stroke="#C6A264" stroke-width="1.5"/><path d="M102 154c-13-5-19 8-6 12 13 4 6 17-6 12m7-30v35" stroke="#B99558" stroke-width="2" stroke-linecap="round"/></g><path d="M268 147v14m-7-7h14M113 61v10m-5-5h10" stroke="#A9B78E" stroke-width="2" stroke-linecap="round"/><circle cx="267" cy="89" r="3" fill="#C5CDA8"/><circle cx="132" cy="130" r="2" fill="#BECBA5"/><circle cx="239" cy="218" r="3" fill="#BBC99E"/><g transform="translate(245 46) rotate(12)"><rect width="63" height="30" rx="9" fill="#F8FAEE" stroke="#DBE3CF"/><path d="m11 15 4 4 8-9" stroke="#90A366" stroke-width="2" stroke-linecap="round"/><path d="M32 12h20m-20 6h13" stroke="#A6B18D" stroke-width="2" stroke-linecap="round"/></g></svg>`;
+
+function updateHeader(){const days=streak(progress);document.querySelector('#header-streak').innerHTML=`${icon('fire')} ${days} ${days===1?'dia':'dias'}`;document.querySelector('#header-xp').innerHTML=`${icon('bolt')} ${progress.mastered.length*10} XP`;}
+function heading(eyebrow,title,description){return `<div class="page-heading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${description}</p></div><span class="date-chip">${icon('sun')} No seu tempo, no seu ritmo</span></div>`;}
+function renderJourney(){
+ const active=currentLevel(progress,levels),total=progress.mastered.length,allDone=total===20;
+ main.innerHTML=`${heading('BEM-VINDO À FLORA','Seu dinheiro merece um novo começo.','Aprenda um pouco, pratique no dia a dia e veja seu futuro florescer.')}
+ <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><span class="hero-tag">${icon('seed')} PEQUENOS PASSOS, GRANDES MUDANÇAS</span><h2 id="hero-title">${allDone?'Você cultivou um<br>novo começo.':'Uma vida mais leve<br>começa por aqui.'}</h2><p>${allDone?'Sua trilha está completa! Continue praticando e leve o que aprendeu para o seu planejamento.':'Cuidar do dinheiro pode ser simples. Descubra como, com desafios rápidos e uma conquista de cada vez.'}</p><button class="primary-button" id="start-journey">${allDone?'Revisar minha jornada':total?'Continuar minha jornada':'Começar minha jornada'} ${icon('arrow')}</button><span class="hero-micro">${icon('clock')} 5 minutinhos por nível</span></div><div class="hero-art">${gardenArt}</div></section>
+ <section class="stats-row" aria-label="Seu progresso"><div class="stat-card"><div class="stat-symbol">${icon('seed')}</div><div><div class="stat-label">Seu nível atual</div><div class="stat-value">Nível ${active.id}<small>· ${allDone?'Trilha completa':active.id===1?'A semente de tudo':'Em crescimento'}</small></div><div class="stat-detail">${active.title}</div></div></div><div class="stat-card"><div class="stat-symbol peach">${icon('check')}</div><div><div class="stat-label">Questões resolvidas</div><div class="stat-value">${total} <small>de 20 questões</small></div><div class="stat-detail">${total===0?'Cada acerto é um novo passo':`${Math.round(total/20*100)}% da jornada concluída`}</div></div></div><div class="stat-card"><div class="stat-symbol lilac">${icon('bolt')}</div><div><div class="stat-label">Seu aprendizado vale</div><div class="stat-value">${total*10} <small>XP acumulados</small></div><div class="stat-detail">10 XP por uma nova conquista</div></div></div></section>
+ <section aria-labelledby="journey-title"><div class="section-heading"><div><h2 id="journey-title">Sua jornada de aprendizado</h2><p>Acerte 5 questões para desbloquear o próximo nível.</p></div><button class="text-button" id="journey-help">Como funciona ${icon('help')}</button></div><div class="level-grid">${levels.map((level,index)=>{
+ const count=countLevel(progress,level),unlocked=isUnlocked(progress,levels,index),done=count===5;
+ return `<article class="level-card ${done?'completed':unlocked?'available':'locked'}"><div class="level-top"><div class="level-icon">${icon(level.icon)}</div><span class="level-number">0${level.id}</span></div><div class="level-status">${icon(done?'check':unlocked?'seed':'lock')}${done?'Concluído':unlocked?'Vamos começar':'Um passo de cada vez'}</div><h3>${level.title}</h3><p>${level.subtitle}</p><div class="level-progress-label"><span>${count}/5 acertos</span>${icon(done?'check':unlocked?'bolt':'lock')}</div><div class="progress-track" role="progressbar" aria-label="${level.title}" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="5"><span style="width:${count*20}%"></span></div><button class="level-button" data-level="${index}" ${!unlocked?'disabled':''}>${done?'Revisar nível':unlocked?(count?'Continuar nível':'Começar nível'):`Conclua o nível ${index}`} ${icon(unlocked?'arrow':'lock')}</button></article>`;
+ }).join('')}</div></section>
+ <div class="bottom-grid"><article class="daily-card"><div class="daily-symbol">${icon('bulb')}</div><div><div class="mini-label">UMA IDEIA PARA HOJE</div><h3>Conhecer seus gastos é o primeiro passo.</h3><p>Anote uma despesa do seu dia. Pequenos registros ajudam você a enxergar o todo.</p></div></article><article class="finance-cta">${icon('wallet')}<div><h3>Do aprendizado para a vida real.</h3><p>Organize suas entradas e saídas em um só lugar.</p><a href="#financeiro" class="text-button">Abrir meu controle financeiro ${icon('arrow')}</a></div></article></div>`;
+ document.querySelector('#start-journey').onclick=()=>startLevel(allDone?0:levels.indexOf(active));
+ document.querySelector('#journey-help').onclick=openHelp;
+ main.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startLevel(Number(b.dataset.level)));
+}
+function renderAchievements(){
+ const badges=[{title:'A primeira semente',description:'Acerte sua primeira questão.',earned:progress.mastered.length>0,icon:'seed'},...levels.map(l=>({title:['Raízes fortes','Em equilíbrio','Virando a página','Futuro florescendo'][l.id-1],description:`Conclua o nível ${l.id}: ${l.title.toLowerCase()}.`,earned:countLevel(progress,l)===5,icon:l.icon})),{title:'Um hábito que cresce',description:'Pratique por três dias seguidos.',earned:streak(progress)>=3,icon:'fire'}];
+ const unlocked=badges.filter(b=>b.earned).length;
+ main.innerHTML=`${heading('CADA PASSO CONTA','Pequenas vitórias. Grandes conquistas.','Um lembrete de tudo o que você está aprendendo pelo caminho.')}<section class="achievements-intro">${icon('trophy')}<div><h2>${unlocked} de ${badges.length} conquistas cultivadas</h2><p>${unlocked?'Olha só quanto você já cresceu! Continue sua jornada para desbloquear novas conquistas.':'Sua primeira conquista está a uma questão de distância. Vamos plantar essa semente?'} <a href="#jornada" class="text-button">Voltar para a jornada ${icon('arrow')}</a></p></div></section><section class="badges-grid" aria-label="Suas conquistas">${badges.map(b=>`<article class="badge-card ${b.earned?'earned':''}"><div class="badge-emblem">${icon(b.icon)}</div><h3>${b.title}</h3><p>${b.description}</p><span class="badge-status">${icon(b.earned?'check':'lock')}${b.earned?'Conquistada':'Em crescimento'}</span></article>`).join('')}</section>`;
+}
+function render(){financeView?.destroy();financeView=null;const page=['financeiro','conquistas'].includes(location.hash.slice(1))?location.hash.slice(1):'jornada';document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===page);if(el.dataset.page===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});updateHeader();if(page==='financeiro'){main.innerHTML='';const content=document.createElement('div');main.append(content);financeView=mountFinance(content,{icon,toast});}else if(page==='conquistas')renderAchievements();else renderJourney();}
+window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
+
+function openHelp(){const dialog=document.querySelector('#help-dialog');dialog.innerHTML=`<div class="dialog-title-row"><h2 id="help-title">Um passo de cada vez.</h2><button class="icon-button" id="close-help" aria-label="Fechar ajuda">${icon('close')}</button></div><p class="help-intro">A Flora conecta o que você aprende ao que você faz com o seu dinheiro.</p><ol class="help-steps"><li><span><strong>Aprenda com 20 questões.</strong><br>São quatro níveis com situações do dia a dia.</span></li><li><span><strong>Acerte cinco e avance.</strong><br>Cada questão diferente vale 10 XP. Errou? Leia a explicação e tente outra vez.</span></li><li><span><strong>Pratique na sua planilha.</strong><br>Registre receitas e despesas na aba Controle financeiro, organizada a partir do modelo enviado.</span></li></ol><div class="reading-links"><h3>Para continuar aprendendo</h3>${levels.map(l=>`<a href="${l.reading.url}" target="_blank" rel="noopener noreferrer">${l.reading.label} ${icon('arrow-up-right')}</a>`).join('')}</div><p class="help-footnote">Seu progresso e seus lançamentos ficam neste navegador. Exporte seus registros financeiros em CSV para guardar uma cópia.</p>`;document.querySelector('#close-help').onclick=()=>dialog.close();dialog.showModal();}
+document.querySelector('#help-button').onclick=openHelp;
+for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+
+let session;
+function startLevel(index){
+ refreshStoredProgress();
+ if(!isUnlocked(progress,levels,index))return;
+ const level=levels[index],review=countLevel(progress,level)===5;
+ session={index,level,review,queue:review?[...level.questions]:level.questions.filter(q=>!progress.mastered.includes(q.id)),position:0,selected:null,checked:false,earned:0};
+ renderQuestion();
+ if(!lesson.open)lesson.showModal();
+}
+function renderQuestion(){
+ const s=session,q=s.queue[s.position],count=s.review?s.position:countLevel(progress,s.level);
+ s.selected=null;s.checked=false;
+ lesson.innerHTML=`<div class="lesson-header"><button class="lesson-back" id="close-lesson" aria-label="Pausa e volta para a jornada">${icon('close')}</button><span class="lesson-label">Nível ${s.level.id}</span><div class="lesson-progress progress-track" role="progressbar" aria-label="Questões do nível" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="5"><span style="width:${count*20}%"></span></div><span class="lesson-count">${count} de 5 ${s.review?'revisadas':'acertos'}</span></div><div class="lesson-body"><div class="question-topic">${s.review?'REVISÃO · ':''}${s.level.title}</div><h2 id="lesson-title">${q.prompt}</h2><div class="answer-options">${q.options.map((text,i)=>`<button class="answer-option" data-option="${i}" aria-pressed="false"><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${text}</span></button>`).join('')}</div><div id="lesson-feedback" aria-live="polite"></div></div><div class="lesson-actions"><span>${s.review?'Revisar fortalece o aprendizado.':'Cada pequeno acerto faz você crescer.'}</span><button class="primary-button" id="check-answer" disabled>Verificar resposta ${icon('check')}</button></div>`;
+ document.querySelector('#close-lesson').onclick=()=>{lesson.close();render();};
+ lesson.querySelectorAll('[data-option]').forEach(button=>button.onclick=()=>{if(s.checked)return;s.selected=Number(button.dataset.option);lesson.querySelectorAll('[data-option]').forEach(b=>{const selected=Number(b.dataset.option)===s.selected;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});document.querySelector('#check-answer').disabled=false;});
+ document.querySelector('#check-answer').onclick=checkAnswer;
+}
+function checkAnswer(){
+ const s=session;if(s.selected===null||s.checked)return;s.checked=true;
+ refreshStoredProgress();
+ const q=s.queue[s.position],result=recordAnswer(progress,levels,q.id,s.selected),correct=result.correct;
+ if(correct){progress=result.progress;s.earned+=result.earned;saveProgress();updateHeader();}
+ const options=lesson.querySelectorAll('[data-option]');
+ options.forEach(b=>{b.disabled=true;b.classList.remove('selected');if(Number(b.dataset.option)===s.selected)b.classList.add(correct?'correct':'incorrect');});
+ document.querySelector('#lesson-feedback').innerHTML=`<div class="lesson-feedback ${correct?'':'wrong'}"><strong>${icon(correct?'check':'bulb')}${correct?(result.earned?'Boa! Mais um passo. +10 XP':'Isso mesmo! Aprendizado fortalecido.'):'Tudo bem. Aprender também é tentar.'}</strong><p>${q.explanation}</p></div>`;
+ const next=document.querySelector('#check-answer');next.innerHTML=`${correct?(s.position===s.queue.length-1?'Concluir nível':'Continuar'):'Tentar novamente'} ${icon(correct?'arrow':'repeat')}`;
+ next.onclick=()=>{if(!correct){renderQuestion();return;}s.position++;if(s.position>=s.queue.length)renderCompletion();else renderQuestion();};
+ next.focus();
+ document.querySelector('#lesson-feedback').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function renderCompletion(){
+ const s=session,final=s.index===levels.length-1;
+ lesson.innerHTML=`<div class="completion"><div class="completion-emblem">${icon(final?'trophy':'seed')}</div><div class="question-topic">${s.review?'CONHECIMENTO CULTIVADO':'MAIS UMA CONQUISTA PARA VOCÊ'}</div><h2 id="lesson-title">${s.review?'Olha você crescendo!':final?'Seu futuro está florescendo!':'Um novo nível floresceu!'}</h2><p>${s.review?'Você revisou este nível e fortaleceu suas raízes.':final?'Você concluiu as 20 questões. Agora é hora de levar esse aprendizado para a vida real.':`Você completou “${s.level.title}”. O próximo passo da sua jornada já está disponível.`}</p><div class="completion-stats"><div><strong>5/5</strong>acertos no nível</div><div><strong>+${s.earned}</strong>XP conquistados</div></div><button id="next-level" class="primary-button">${final?'Ver minhas conquistas':s.review?'Voltar para a jornada':'Ir para o próximo nível'} ${icon('arrow')}</button><button id="finish-lesson" class="secondary-button">${final?'Abrir controle financeiro':'Fazer uma pausa'}</button></div>`;
+ document.querySelector('#next-level').onclick=()=>{if(!final&&!s.review){render();startLevel(s.index+1);}else{lesson.close();location.hash=final?'conquistas':'jornada';render();}};
+ document.querySelector('#finish-lesson').onclick=()=>{lesson.close();if(final)location.hash='financeiro';render();};
+ document.querySelector('#next-level').focus();render();
+}
+lesson.addEventListener('close',()=>render());
+window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY){try{reconcileProgress(JSON.parse(event.newValue));updateHeader();if(!lesson.open)render();}catch{}}});
+render();

@@ -1,0 +1,18 @@
+{
+  "title": "Planilha de Organização Financeira — Versão 2026",
+  "sheet": "Planilha Financeira Mensal",
+  "source": "Planilha de Organização Financeira do Primo Pobre - Versão 2026.xlsx",
+  "adaptation": "Estrutura e categorias do modelo adaptadas para lançamentos digitais. Valores e dados pessoais não foram importados.",
+  "columns": ["Data", "Descrição", "Categoria", "Tipo", "Valor"],
+  "groups": [
+    {"id": "income", "label": "Receitas", "categories": ["Salário líquido", "Vale-alimentação", "Vale-refeição", "Renda extra", "Outras receitas"]},
+    {"id": "essential", "label": "Despesas essenciais", "categories": ["Moradia", "Condomínio", "Supermercado", "Água", "Luz", "Gás", "IPTU", "Plano de saúde", "Seguro de vida", "Investimentos", "Outras despesas essenciais"]},
+    {"id": "nonessential", "label": "Despesas não essenciais", "categories": ["Academia e esportes", "Aplicativos e assinaturas", "Cartão de crédito", "Celular e telefonia", "Combustível", "Empréstimos", "Escola, faculdade e cursos", "Farmácia", "Financiamento de veículos", "Animais", "Imprevistos", "Transporte", "Internet residencial", "Lazer", "Streaming", "Padaria e feira", "Restaurantes e delivery", "Salão e cuidados pessoais", "Tarifas bancárias", "Outras despesas"]}
+  ],
+  "calculations": {
+    "income": "Soma das receitas do mês selecionado",
+    "expenses": "Soma das despesas do mês selecionado",
+    "balance": "Receitas menos despesas",
+    "reserveReference": "Despesas essenciais do mês multiplicadas por seis, conforme o modelo original"
+  }
+}

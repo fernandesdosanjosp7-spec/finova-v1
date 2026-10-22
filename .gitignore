@@ -1,0 +1,6 @@
+node_modules/
+.sites/
+.sites-runtime/
+*.tar.gz
+*.log
+test-results/
