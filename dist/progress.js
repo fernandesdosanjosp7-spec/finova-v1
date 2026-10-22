@@ -41,3 +41,14 @@ export function streak(progress,date=new Date()) {
  while(days.has(localDay(cursor))){count++;cursor.setDate(cursor.getDate()-1);}
  return count;
 }
+export function bestStreak(progress) {
+ const days=[...new Set(progress.practiceDays.filter(validDay))].sort();
+ let best=0,current=0,previous;
+ for(const day of days){
+  const [year,month,date]=day.split('-').map(Number);
+  const stamp=Date.UTC(year,month-1,date);
+  current=previous!==undefined&&stamp-previous===86400000?current+1:1;
+  best=Math.max(best,current);previous=stamp;
+ }
+ return best;
+}

@@ -139,7 +139,7 @@ export function mountFinance(container, { toast } = {}) {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (Array.isArray(saved)) entries = saved.map(normalizeEntry).filter(Boolean);
   } catch { /* An unavailable browser store still allows an in-memory session. */ }
-  const state = { month: now.getMonth(), year: 2026, filter: "all", search: "", demo: false, demoEntries: [], entries };
+  const state = { month: now.getMonth(), year: now.getFullYear(), filter: "all", search: "", demo: false, demoEntries: [], entries };
   let destroyed = false;
   const notice = (message) => {
     if (toast) toast(message);
@@ -160,21 +160,21 @@ export function mountFinance(container, { toast } = {}) {
   container.innerHTML = `
     <div class="finance-shell">
       <div class="finance-page-heading">
-        <div><p class="finance-eyebrow">DA TEORIA PARA A SUA VIDA</p><h1>Seu dinheiro, com direção<span>.</span></h1><p>Organize o mês e dê o próximo passo com tranquilidade.</p></div>
+        <div><p class="finance-eyebrow">SUA GRANA NA VIDA REAL</p><h1>Sua grana no controle<span>.</span></h1><p>Saiba o que entra, o que sai e o que sobra. Sem complicação.</p></div>
         <div class="finance-month-picker" aria-label="Período dos lançamentos"><button type="button" data-finance-action="previous-month" aria-label="Mês anterior">${svg("chevron")}</button><label><span class="finance-sr-only">Mês</span><select data-finance-month>${MONTHS.map((month, index) => `<option value="${index}"${index === state.month ? " selected" : ""}>${month}</option>`).join("")}</select></label><label><span class="finance-sr-only">Ano</span><select data-finance-year>${[2025, 2026, 2027, 2028].map((year) => `<option${year === state.year ? " selected" : ""}>${year}</option>`).join("")}</select></label><button type="button" data-finance-action="next-month" aria-label="Próximo mês">${svg("chevron")}</button></div>
       </div>
       <div data-finance-demo-banner></div>
       <div class="finance-cards" data-finance-cards></div>
       <div class="finance-workspace">
         <section class="finance-ledger" aria-labelledby="finance-ledger-title">
-          <div class="finance-section-top"><div><p class="finance-eyebrow">UM PASSO DE CADA VEZ</p><h2 id="finance-ledger-title">Seus lançamentos</h2></div><button type="button" class="finance-primary" data-finance-action="add">${svg("plus")} Novo lançamento</button></div>
+          <div class="finance-section-top"><div><p class="finance-eyebrow">TUDO NO SEU RADAR</p><h2 id="finance-ledger-title">Seus lançamentos</h2></div><button type="button" class="finance-primary" data-finance-action="add">${svg("plus")} Novo lançamento</button></div>
           <div class="finance-table-controls"><div class="finance-filters" role="group" aria-label="Filtrar tipo de lançamento"><button type="button" data-finance-filter="all" aria-pressed="true">Todos</button><button type="button" data-finance-filter="income" aria-pressed="false">Receitas</button><button type="button" data-finance-filter="expense" aria-pressed="false">Despesas</button></div><label class="finance-search">${svg("search")}<span class="finance-sr-only">Buscar lançamentos</span><input data-finance-search type="search" placeholder="Buscar lançamento" maxlength="100"></label></div>
           <div data-finance-table></div>
           <div class="finance-table-bottom"><span data-finance-count></span><div><button type="button" class="finance-text-button" data-finance-action="import">${svg("upload")} Importar CSV</button><button type="button" class="finance-text-button" data-finance-action="export">${svg("download")} Exportar CSV</button></div></div>
           <input type="file" data-finance-file accept=".csv,text/csv" hidden>
         </section>
         <aside class="finance-sidebar"><section class="finance-breakdown" aria-labelledby="finance-breakdown-title"><div class="finance-section-title"><span class="finance-small-icon">${svg("wallet")}</span><h2 id="finance-breakdown-title">Para onde vai?</h2></div><p class="finance-sidebar-subtitle">Uma visão das despesas do mês.</p><div data-finance-breakdown></div></section>
-        <section class="finance-reserve"><span class="finance-reserve-icon">${svg("leaf")}</span><p class="finance-eyebrow">CONSTRUA TRANQUILIDADE</p><h3>Sua reserva começa<br>com o primeiro passo.</h3><p>O modelo da sua planilha usa 6 meses de despesas essenciais como referência.</p><div data-finance-reserve></div><span class="finance-reserve-note">Referência do modelo, calculada sobre este mês.</span></section></aside>
+        <section class="finance-reserve"><span class="finance-reserve-icon">${svg("leaf")}</span><p class="finance-eyebrow">PENSE NO SEU EU DO FUTURO</p><h3>Um plano para<br>os imprevistos.</h3><p>O modelo da sua planilha usa 6 meses de despesas essenciais como referência.</p><div data-finance-reserve></div><span class="finance-reserve-note">Referência do modelo, calculada sobre este mês.</span></section></aside>
       </div>
       <div class="finance-source-note">${svg("sheet")}<p>Baseada na sua <strong>Planilha de Organização Financeira 2026</strong>, com categorias de receitas, despesas essenciais e não essenciais. Seus lançamentos ficam salvos neste navegador.</p><button type="button" class="finance-text-button" data-finance-action="demo">Experimentar exemplo ${svg("chevron")}</button></div>
       <div class="finance-live" role="status" aria-live="polite"></div>

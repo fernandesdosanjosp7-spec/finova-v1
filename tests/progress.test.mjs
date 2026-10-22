@@ -8,7 +8,8 @@ import {
   isUnlocked,
   currentLevel,
   recordAnswer,
-  streak
+  streak,
+  bestStreak
 } from '../dist/progress.js';
 
 const today = new Date(2026, 9, 21, 12);
@@ -180,4 +181,15 @@ test('a sequência continua válida ontem, mas zera após um dia inteiro sem pr�
 test('a sequência atravessa a virada de ano e interrompe na primeira lacuna', () => {
   const progress = { mastered: [], practiceDays: ['2026-12-28', '2026-12-30', '2026-12-31', '2027-01-01'] };
   assert.equal(streak(progress, new Date(2027, 0, 1, 12)), 3);
+});
+
+test('uma conquista de três dias continua válida depois de uma pausa', () => {
+  const progress = { mastered: [], practiceDays: ['2026-10-10', '2026-10-11', '2026-10-12'] };
+  assert.equal(streak(progress, today), 0);
+  assert.equal(bestStreak(progress), 3);
+});
+
+test('melhor sequência ignora duplicatas e datas inválidas', () => {
+  assert.equal(bestStreak({ practiceDays: ['2026-99-99', '2026-10-11', '2026-10-10', '2026-10-11', '2026-10-15'] }), 2);
+  assert.equal(bestStreak(emptyProgress()), 0);
 });

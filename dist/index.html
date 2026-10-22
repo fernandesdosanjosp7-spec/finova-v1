@@ -3,35 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8faf7">
-  <meta name="description" content="Seu dinheiro, um novo começo. Aprenda finanças com uma trilha de 20 questões e organize seu mês na Flora.">
-  <title>Flora — Seu dinheiro, um novo começo</title>
+  <meta name="theme-color" content="#f6f5fb">
+  <meta name="description" content="Finova: suba de nível com 20 desafios de educação financeira e organize sua grana em um só lugar.">
+  <title>Finova — Sua grana, seu próximo nível</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./finance.css">
+  <link rel="stylesheet" href="./finova.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
   <aside class="sidebar" aria-label="Navegação principal">
-    <a class="brand" href="#jornada" aria-label="Flora, página inicial"><svg viewBox="0 0 36 39" aria-hidden="true"><path d="M18 33V16"/><path d="M18 24C4 25 2 14 3 9c11-1 17 5 15 15Z"/><path d="M18 17C18 5 26 2 33 3c1 10-5 17-15 14Z"/></svg><span>flora<span class="brand-dot">.</span></span></a>
-    <div class="brand-caption">EDUCAÇÃO FINANCEIRA</div>
-    <div class="nav-caption">SEU ESPAÇO</div>
+    <a class="brand" href="#jornada" aria-label="Finova, página inicial"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#7652e8"/><path d="M13 29V11h17v5H18v3h9v5h-9v5Z" fill="#d6fc74"/><path d="m29 25-5 8h5l4-8Z" fill="white"/></svg><span>Finova<span class="brand-dot">.</span></span></a>
+    <div class="brand-caption">SUA GRANA. SEU FUTURO.</div>
+    <div class="nav-caption">VAMOS NESSA</div>
     <nav id="nav">
-      <a href="#jornada" data-page="jornada" class="nav-link active"><span data-icon="route"></span><span>Minha jornada</span><span class="nav-dot"></span></a>
-      <a href="#financeiro" data-page="financeiro" class="nav-link"><span data-icon="wallet"></span><span>Controle financeiro</span></a>
+      <a href="#jornada" data-page="jornada" class="nav-link active"><span data-icon="route"></span><span>Aprender</span><span class="nav-dot"></span></a>
+      <a href="#financeiro" data-page="financeiro" class="nav-link"><span data-icon="wallet"></span><span>Meu dinheiro</span></a>
       <a href="#conquistas" data-page="conquistas" class="nav-link"><span data-icon="award"></span><span>Conquistas</span></a>
     </nav>
-    <div class="sidebar-note"><span class="small-sun" data-icon="sun"></span><strong>De pouquinho em pouquinho.</strong><p>Todo grande futuro começa com um pequeno hábito.</p><div class="tiny-plants" aria-hidden="true">✳ <span>✳</span> ✳</div></div>
-    <div class="sidebar-bottom"><button id="help-button" class="help-button"><span data-icon="help"></span>Como funciona<span data-icon="arrow-up-right"></span></button><div class="sidebar-footer">Cultive uma vida mais tranquila.<span>Feito para o seu próximo passo.</span></div></div>
+    <div class="sidebar-note"><span class="small-sun" data-icon="bolt"></span><strong>Seu próximo nível tá perto.</strong><p>Cinco acertos. Uma nova fase. No seu ritmo.</p><div class="mission-blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="sidebar-bottom"><button id="help-button" class="help-button"><span data-icon="help"></span>Como funciona<span data-icon="chevron"></span></button><div class="sidebar-footer">Mais atitude com a sua grana.<span>Um passo de cada vez.</span></div></div>
   </aside>
   <div class="workspace">
-    <header class="topbar"><div class="topbar-label">UM NOVO JEITO DE CUIDAR DO SEU DINHEIRO</div><div class="topbar-right"><span class="streak-pill" id="header-streak"></span><span class="xp-pill" id="header-xp"></span><span class="header-separator"></span><span class="avatar" aria-label="Seu espaço">P</span></div></header>
+    <header class="topbar"><a class="mobile-brand" href="#jornada" aria-label="Finova, início">Finova<span>.</span></a><div class="topbar-label">MENOS COMPLICAÇÃO. MAIS CONQUISTAS.</div><div class="topbar-right"><span class="streak-pill" id="header-streak"></span><span class="xp-pill" id="header-xp"></span></div></header>
     <main id="main" tabindex="-1"></main>
-    <footer class="page-footer"><span><span class="live-dot"></span> Seu progresso fica salvo neste navegador</span><span>Um passo hoje. Mais liberdade amanhã. <span class="footer-flower">✳</span></span></footer>
+    <footer class="page-footer"><span><span class="live-dot"></span> Seu progresso fica salvo neste navegador</span><span>Finova · Sua grana, seu próximo nível.</span></footer>
   </div>
   <dialog id="lesson-dialog" class="lesson-dialog" aria-labelledby="lesson-title"></dialog>
   <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title"></dialog>

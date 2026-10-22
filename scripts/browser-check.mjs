@@ -59,7 +59,13 @@ try{
   }else{
   await metrics(1440,1000);await navigate();await evaluate('localStorage.clear()');await reload();
   await screenshot('desktop-jornada.png');await overflow('desktop jornada');
-  assert(await query('[data-level="1"]','el.disabled'),'Level 2 initially locked');
+  assert(await evaluate('document.title.startsWith("Finova")&&document.querySelector(".brand").textContent.includes("Finova")'),'Finova name is applied');
+  assert(await query('.avatar','!el'),'Decorative profile is removed');
+  assert(await query('[data-locked-level="1"]','el.tagName==="SPAN"')&&await query('[data-level="1"]','!el'),'Locked level is a clear notice, without an inactive button');
+  await click('#journey-help');
+  assert(await query('#help-dialog','el.open&&el.textContent.includes("Finova")'),'How it works opens current help');
+  await click('#close-help');
+  assert(await query('#help-dialog','!el.open'),'Help closes');
   await click('#start-journey');await answer(levels[0].questions[0],0);
   assert((await mastered()).length===0,'Wrong answer adds no progress');
   assert(await query('.lesson-count','el.textContent.includes("0 de 5")'),'Wrong answer keeps same level count');

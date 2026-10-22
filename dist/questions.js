@@ -5,7 +5,7 @@ export const levels = [
     title: 'Primeiros passos',
     subtitle: 'Conheça o seu dinheiro',
     description: 'Entenda o que entra, o que sai e o que merece prioridade no seu dia a dia.',
-    icon: 'seed',
+    icon: 'bolt',
     color: '#2F9D78',
     reading: {
       label: 'Banco Central · O que é um orçamento pessoal?',

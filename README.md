@@ -1,4 +1,4 @@
-# Flora · Educação financeira
+# Finova · Educação financeira
 
 Plataforma em português com uma jornada de aprendizado e uma aba de controle financeiro. O banco tem **20 questões originais em quatro níveis de cinco**. Cada questão acertada pela primeira vez vale **10 XP**; cinco acertos únicos concluem o nível e liberam o próximo. É possível retomar uma etapa e revisar níveis concluídos, sem duplicar XP.
 
