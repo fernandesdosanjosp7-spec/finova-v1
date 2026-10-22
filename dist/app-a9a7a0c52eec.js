@@ -303,7 +303,92 @@ function bestStreak(progress) {
 return {STORAGE_KEY,emptyProgress,localDay,normalizeProgress,countLevel,isUnlocked,currentLevel,recordAnswer,streak,bestStreak};
 })();
 
+modules["planning"]=(function(){
+function moneyInput(value){
+ let text=String(value??'').trim().replace(/R\$|\s/g,'');
+ if(text.includes(','))text=text.replace(/\./g,'').replace(',','.');
+ return /^(?:\d+)(?:\.\d{1,2})?$/.test(text)?Number(text):NaN;
+}
+const bounded=(value,min,max)=>Number.isFinite(Number(value))?Math.min(max,Math.max(min,Number(value))):min;
+const cents=value=>Math.round(value*100);
+function planBudget(values){
+ const income=cents(bounded(values.income,0,99999999));
+ const essentials=cents(bounded(values.essentials,0,99999999));
+ const percent=bounded(values.percent,0,100);
+ const months=bounded(values.months,1,24);
+ const saved=cents(bounded(values.saved,0,999999999));
+ const targetSaving=Math.round(income*percent/100);
+ const available=Math.max(0,income-essentials);
+ const saving=Math.min(targetSaving,available);
+ const spending=Math.max(0,available-saving);
+ const target=Math.round(essentials*months);
+ const remaining=Math.max(0,target-saved);
+ return {income:income/100,essentials:essentials/100,percent,months,saved:saved/100,targetSaving:targetSaving/100,saving:saving/100,spending:spending/100,deficit:Math.max(0,essentials-income)/100,goalShortfall:(targetSaving-saving)/100,target:target/100,remaining:remaining/100,progress:target?Math.min(100,saved/target*100):0,monthsToGoal:remaining===0&&target>0?0:saving>0?Math.ceil(remaining/saving):null,reserveContribution:Math.min(saving,remaining)/100};
+}
+function simulateGrowth(values){
+ const initial=bounded(values.initial,0,10000000),monthly=bounded(values.monthly,0,1000000);
+ const months=Math.round(bounded(values.months,1,360)),annual=bounded(values.annual,-30,30);
+ const rate=Math.expm1(Math.log1p(annual/100)/12);
+ const points=[{month:0,deposited:initial,balance:initial}];
+ let balance=initial;
+ for(let month=1;month<=months;month++){
+  balance=balance*(1+rate)+monthly;
+  points.push({month,deposited:initial+monthly*month,balance});
+ }
+ const deposited=initial+monthly*months;
+ return {initial,monthly,months,annual,deposited:Math.round(deposited*100)/100,total:Math.round(balance*100)/100,result:Math.round((balance-deposited)*100)/100,points};
+}
+
+return {moneyInput,planBudget,simulateGrowth};
+})();
+
+modules["budget"]=(function(){
+const {icon}=modules["icons"];
+const {planBudget,moneyInput}=modules["planning"];
+const KEY='finova-budget-v1';
+const brl=value=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value);
+function mountBudget(container,{getMonthData,toast=()=>{}}={}){
+ let state={income:0,essentials:0,percent:20,months:6,saved:0};
+ try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved==='object'){
+  for(const key of Object.keys(state))if(Number.isFinite(saved[key])&&saved[key]>=0)state[key]=saved[key];
+ }}catch{}
+ state.percent=Math.min(100,state.percent);state.months=[6,9,12].includes(state.months)?state.months:6;
+ const field=(name,label)=>`<label>${label}<span class="plan-money-field"><span>R$</span><input data-plan-input="${name}" inputmode="decimal" type="text" maxlength="14" value="${Number(state[name]).toFixed(2).replace('.',',')}" aria-label="${label}"></span></label>`;
+ container.innerHTML=`<section class="money-planner" aria-labelledby="planner-title"><div class="plan-heading"><div><div class="eyebrow">DÊ UM PLANO PARA A SUA GRANA</div><h2 id="planner-title">Quanto gastar? Quanto guardar?</h2><p>Monte um plano que caiba no seu mês e veja sua reserva ganhar forma.</p></div><button class="secondary-button" data-plan-month>${icon('wallet')} Usar números deste mês</button></div><div class="plan-guide"><div><strong>50%</strong><span>Necessidades</span></div><div><strong>30%</strong><span>Escolhas e desejos</span></div><div><strong>20%</strong><span>Guardar e metas</span></div><p>O modelo 50/30/20 é um exemplo de divisão da renda líquida. Ajuste à sua realidade: moradia, alimentação e compromissos vêm primeiro.</p></div><div class="plan-workspace"><div class="plan-inputs"><div class="plan-two-fields">${field('income','Sua renda líquida mensal')}${field('essentials','Despesas obrigatórias do mês')}</div><p class="plan-hint">Inclua contas básicas e parcelas obrigatórias. Aportes e dinheiro guardado ficam fora dessas despesas.</p><label class="plan-range-label">Quero guardar <strong data-plan-percent>${state.percent}%</strong><input data-plan-input="percent" type="range" min="0" max="100" step="1" value="${state.percent}" aria-label="Percentual da renda que desejo guardar"></label><div class="plan-two-fields">${field('saved','Quanto já tenho na reserva')}<label>Meses de proteção<select data-plan-input="months">${[6,9,12].map(n=>`<option value="${n}" ${n===state.months?'selected':''}>${n} meses de despesas</option>`).join('')}</select></label></div><p class="plan-hint">A referência de 6 a 12 meses varia com a estabilidade da renda, dependentes e compromissos.</p><p class="plan-error" data-plan-error role="alert"></p></div><div class="plan-results" data-plan-results aria-live="polite"></div></div><div class="plan-bottom"><p>A reserva faz parte do que você guarda. Para emergências, priorize baixo risco, acesso rápido e ausência de carência.</p><a href="#investir">Aprender sobre investimentos ${icon('arrow')}</a></div><details class="learn-sources"><summary>De onde vêm essas orientações?</summary><a href="https://www.gov.br/investidor/pt-br/investir/antes-de-investir/defina-seus-objetivos/emergencias-e-aposentadoria" target="_blank" rel="noopener noreferrer">CVM · Reserva de emergência</a><a href="https://www.bcb.gov.br/pre/pef/port/caderno_cidadania_financeira.pdf" target="_blank" rel="noopener noreferrer">Banco Central · Orçamento e planejamento</a></details></section>`;
+ const render=()=>{
+  const p=planBudget(state);
+  container.querySelector('[data-plan-percent]').textContent=p.percent+'%';
+  const message=!p.income?'Informe sua renda e suas despesas para simular.':p.deficit?`As despesas obrigatórias passam da renda em ${brl(p.deficit)}. Revise as contas e negocie dívidas antes de definir um aporte.`:p.goalShortfall?`A meta de ${brl(p.targetSaving)} não cabe neste cenário. O valor disponível para guardar é ${brl(p.saving)}; o plano não usa dinheiro além da sua renda.`:'Seu plano está dividido: contas em dia, um valor para guardar e um limite para as outras escolhas.';
+  const duration=!p.target?'Informe as despesas para calcular a reserva.':p.remaining===0?'Meta da reserva atingida neste cenário. Revise se ela ainda cobre suas necessidades.':p.monthsToGoal===null?'Defina um aporte mensal para estimar o prazo.':`Cerca de ${p.monthsToGoal} ${p.monthsToGoal===1?'mês':'meses'} para chegar à meta, sem considerar rendimentos.`;
+  container.querySelector('[data-plan-results]').innerHTML=`<div class="plan-notice ${p.deficit||p.goalShortfall?'attention':''}">${icon(p.deficit||p.goalShortfall?'bulb':'check')}<p>${message}</p></div><div class="plan-allocation"><div><span>Guardar neste cenário</span><strong data-plan-saving>${brl(p.saving)}</strong><small>Meta escolhida: ${p.percent}% da renda</small></div><div><span>Outros gastos até</span><strong data-plan-spending>${brl(p.spending)}</strong><small>Depois das despesas obrigatórias e do aporte</small></div></div><div class="plan-reserve-goal"><div><span>Meta da reserva · ${p.months} meses</span><strong data-plan-target>${brl(p.target)}</strong></div><div class="progress-track" role="progressbar" aria-label="Reserva de emergência formada" aria-valuenow="${Math.round(p.progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p.progress}%"></span></div><p>${brl(p.saved)} já guardados <span>Faltam ${brl(p.remaining)}</span></p><small>${duration}</small>${p.target&&p.remaining&&p.saving?`<p class="plan-reserve-priority">Nesta simulação, até ${brl(p.reserveContribution)} do aporte deste mês vai para completar a reserva.</p>`:''}</div>`;
+ };
+ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{toast('O plano funciona nesta sessão. Seu navegador não permitiu salvá-lo.');}};
+ const handleInput=event=>{
+  const key=event.target.dataset.planInput;if(!key)return;
+  const value=['percent','months'].includes(key)?Number(event.target.value):moneyInput(event.target.value);
+  const invalid=!Number.isFinite(value)||value<0||value>999999999;
+  event.target.setAttribute('aria-invalid',String(invalid));
+  container.querySelector('[data-plan-error]').textContent=invalid?'Use um valor válido, como 1500,00.':'';
+  if(invalid)return;
+  state[key]=value;persist();render();
+ };
+ container.addEventListener('input',handleInput);
+ container.querySelector('[data-plan-input="months"]').addEventListener('change',handleInput);
+ container.querySelector('[data-plan-month]').onclick=()=>{
+  const data=getMonthData?.();if(data?.demo){toast('Volte aos seus dados para usar os números reais do mês.');return;}if(!data||!data.income&&!data.essentials){toast('Adicione receitas e despesas do mês para usar os seus números.');return;}
+  state.income=data.income;state.essentials=data.essentials;
+  for(const key of ['income','essentials'])container.querySelector(`[data-plan-input="${key}"]`).value=Number(state[key]).toFixed(2).replace('.',',');
+  persist();render();toast('Valores do mês carregados. Revise suas despesas obrigatórias.');
+ };
+ render();
+ return {destroy(){container.removeEventListener('input',handleInput);container.innerHTML='';}};
+}
+
+return {mountBudget};
+})();
+
 modules["finance"]=(function(){
+const {mountBudget}=modules["budget"];
 const STORAGE_KEY = "trilha-financeira-ledger-v1";
 const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -471,6 +556,7 @@ function mountFinance(container, { toast } = {}) {
       </div>
       <div data-finance-demo-banner></div>
       <div class="finance-cards" data-finance-cards></div>
+      <div class="finance-plan-link"><span>Seu dinheiro pode ter um plano.</span><button class="finance-text-button" data-finance-action="plan">Quanto guardar e quanto deixar para emergências? ${svg("chevron")}</button></div>
       <div class="finance-workspace">
         <section class="finance-ledger" aria-labelledby="finance-ledger-title">
           <div class="finance-section-top"><div><p class="finance-eyebrow">TUDO NO SEU RADAR</p><h2 id="finance-ledger-title">Seus lançamentos</h2></div><button type="button" class="finance-primary" data-finance-action="add">${svg("plus")} Novo lançamento</button></div>
@@ -482,6 +568,7 @@ function mountFinance(container, { toast } = {}) {
         <aside class="finance-sidebar"><section class="finance-breakdown" aria-labelledby="finance-breakdown-title"><div class="finance-section-title"><span class="finance-small-icon">${svg("wallet")}</span><h2 id="finance-breakdown-title">Para onde vai?</h2></div><p class="finance-sidebar-subtitle">Uma visão das despesas do mês.</p><div data-finance-breakdown></div></section>
         <section class="finance-reserve"><span class="finance-reserve-icon">${svg("leaf")}</span><p class="finance-eyebrow">PENSE NO SEU EU DO FUTURO</p><h3>Um plano para<br>os imprevistos.</h3><p>O modelo da sua planilha usa 6 meses de despesas essenciais como referência.</p><div data-finance-reserve></div><span class="finance-reserve-note">Referência do modelo, calculada sobre este mês.</span></section></aside>
       </div>
+      <div data-finance-budget></div>
       <div class="finance-source-note">${svg("sheet")}<p>Baseada na sua <strong>Planilha de Organização Financeira 2026</strong>, com categorias de receitas, despesas essenciais e não essenciais. Seus lançamentos ficam salvos neste navegador.</p><button type="button" class="finance-text-button" data-finance-action="demo">Experimentar exemplo ${svg("chevron")}</button></div>
       <div class="finance-live" role="status" aria-live="polite"></div>
       <dialog class="finance-dialog" data-finance-dialog></dialog>
@@ -602,6 +689,7 @@ function mountFinance(container, { toast } = {}) {
     if (button.dataset.financeFilter) { state.filter = button.dataset.financeFilter; update(); return; }
     const action = button.dataset.financeAction;
     if (action === "add") showEntryForm();
+    else if (action === "plan") container.querySelector('[data-finance-budget]').scrollIntoView({block:'start',behavior:'smooth'});
     else if (action === "close-dialog") closeDialog();
     else if (action === "demo") startDemo();
     else if (action === "leave-demo") { state.demo = false; state.filter = "all"; state.search = ""; container.querySelector("[data-finance-search]").value = ""; update(); }
@@ -633,8 +721,14 @@ function mountFinance(container, { toast } = {}) {
   container.addEventListener("input", handleInput);
   container.querySelector("[data-finance-file]").addEventListener("change", handleFile);
   dialog.addEventListener("click", (event) => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog(); } });
+  const budgetView=mountBudget(container.querySelector('[data-finance-budget]'),{toast:notice,getMonthData:()=>{
+    if(state.demo)return {demo:true};
+    const month=selectedEntries();const totals=calculateTotals(month);
+    const contributions=month.filter(item=>item.type==='expense'&&item.group==='essential'&&item.category==='Investimentos').reduce((sum,item)=>sum+Math.round(item.amount*100),0)/100;
+    return {income:totals.income,essentials:Math.max(0,Math.round((totals.essential-contributions)*100)/100)};
+  }});
   update();
-  return { destroy() { destroyed = true; closeDialog(); container.removeEventListener("click", handleClick); container.removeEventListener("change", handleChange); container.removeEventListener("input", handleInput); container.innerHTML = ""; }, refresh: update };
+  return { destroy() { destroyed = true; budgetView.destroy(); closeDialog(); container.removeEventListener("click", handleClick); container.removeEventListener("change", handleChange); container.removeEventListener("input", handleInput); container.innerHTML = ""; }, refresh: update };
 }
 
 return {parseMoney,calculateTotals,parseCSV,entriesToCSV,prepareCSVImport,mountFinance};
@@ -663,11 +757,120 @@ function journeyMarkup(progress){
 return {journeyMarkup};
 })();
 
+modules["invest-content"]=(function(){
+const investmentSources={
+ basics:'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/fundos-de-investimentos/antes-de-investir',
+ reserve:'https://www.gov.br/investidor/pt-br/investir/antes-de-investir/defina-seus-objetivos/emergencias-e-aposentadoria',
+ banks:'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/titulos-bancarios',
+ treasury:'https://www.tesourodireto.com.br/sobre-o-tesouro/regras-e-regulamento',
+ publicBonds:'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/titulos-publicos',
+ fgc:'https://www.fgc.org.br/sobre-garantia-fgc',
+ etfs:'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/etfs',
+ etfRisk:'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/etfs/riscos',
+ shares:'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/acoes',
+ fii:'https://www.gov.br/investidor/pt-br/educacional/publicacoes-educacionais/guias/guia-de-fundos-de-investimento-imobiliarios.pdf'
+};
+const investmentProducts=[
+ {id:'selic',name:'Tesouro Selic',group:'fixed',icon:'shield',summary:'Título público com remuneração ligada à taxa Selic.',risk:'Risco soberano; menor oscilação que títulos longos',liquidity:'Venda conforme regras e horários do Tesouro',protection:'Sem FGC; obrigação do Tesouro Nacional',detail:'Tem pouca oscilação, mas não é um saque imediato em qualquer horário. Confira disponibilidade, custos e tributos antes de usar para emergências.',source:'publicBonds'},
+ {id:'cdb',name:'CDB',group:'fixed',icon:'wallet',summary:'Você empresta dinheiro a um banco e recebe a remuneração combinada.',risk:'Risco de crédito do banco emissor',liquidity:'Depende da emissão: diária ou no vencimento',protection:'Elegível ao FGC, nas condições e limites vigentes',detail:'Dois CDBs podem ter prazos de resgate diferentes. Leia carência, vencimento, remuneração e tributos; liquidez diária precisa estar prevista.',source:'banks'},
+ {id:'poupanca',name:'Poupança',group:'fixed',icon:'coins',summary:'Aplicação bancária com regras de remuneração definidas em lei.',risk:'Risco do banco; proteção sujeita às regras do FGC',liquidity:'Saque disponível; rendimento depende da data-base',protection:'Elegível ao FGC, nas condições e limites vigentes',detail:'O rendimento considera a data de aniversário do depósito. Retirar antes dela pode fazer você perder o rendimento daquele período.',source:'banks'},
+ {id:'lci-lca',name:'LCI e LCA',group:'fixed',icon:'book',summary:'Títulos bancários ligados ao crédito imobiliário ou ao agronegócio.',risk:'Risco de crédito do banco emissor',liquidity:'Confira carência e vencimento',protection:'Elegíveis ao FGC, nas condições e limites vigentes',detail:'O dinheiro pode ficar indisponível por um período. Não confunda renda fixa com dinheiro pronto para sacar; confira também a tributação vigente.',source:'banks'},
+ {id:'ipca',name:'Tesouro IPCA+',group:'fixed',icon:'flag',summary:'Combina inflação e uma taxa definida na compra, conforme o título.',risk:'Pode oscilar bastante antes do vencimento',liquidity:'Venda antecipada a preço de mercado',protection:'Sem FGC; obrigação do Tesouro Nacional',detail:'Se vender antes do vencimento, o preço pode estar abaixo do pago. Planeje o prazo; a regra de remuneração vale nas condições contratadas até o vencimento.',source:'treasury'},
+ {id:'etf',name:'ETF de ações',group:'variable',icon:'chart',summary:'Uma cota dá acesso a uma carteira que acompanha um índice de ações.',risk:'Oscilação do índice, do preço e da negociação',liquidity:'Depende da negociação na bolsa e da liquidação',protection:'Sem FGC; diversificação não elimina perdas',detail:'É uma forma de estudar diversificação, mas o preço pode cair. Verifique o índice, a concentração da carteira, as taxas e a facilidade de negociação.',source:'etfRisk'},
+ {id:'acoes',name:'Ações',group:'variable',icon:'chart',summary:'Você compra uma pequena participação em uma empresa.',risk:'Possibilidade de perdas; lucros não são garantidos',liquidity:'Depende dos compradores na bolsa e da liquidação',protection:'Sem FGC',detail:'Preço e resultados podem mudar com a empresa e o mercado. Dividendos não são uma renda garantida. Estude o negócio e evite concentrar tudo em um único ativo.',source:'shares'},
+ {id:'fii',name:'Fundos imobiliários',group:'variable',icon:'book',summary:'Cotas de um fundo voltado a ativos do setor imobiliário.',risk:'Cotas e distribuições podem cair',liquidity:'Nos fundos listados, depende da venda na bolsa',protection:'Sem FGC',detail:'FIIs não equivalem a aluguel garantido. Vacância, inadimplência e condições de mercado podem afetar os resultados; vender cotas depende de negociação.',source:'fii'}
+];
+const investmentLessons=[
+ {title:'Comece pela base',short:'A base',icon:'shield',question:'Sua reserva pode ser necessária amanhã. O que deve vir primeiro?',options:['Buscar a maior promessa de retorno.','Priorizar baixo risco e acesso rápido, sem carência.','Colocar tudo em ações de uma só empresa.'],answer:1,explanation:'A reserva serve para imprevistos. Ela pede acesso ao dinheiro e pouca exposição a perdas, não uma aposta no maior retorno.',source:'reserve'},
+ {title:'Conheça as opções',short:'As opções',icon:'book',question:'Dois CDBs rendem de forma parecida. Um só permite resgate em dois anos. Qual é a lição?',options:['Todo CDB serve para uma emergência.','O maior prazo elimina o risco do banco.','É preciso conferir liquidez e carência, além da remuneração.'],answer:2,explanation:'O nome do produto não conta a história inteira. As condições da emissão dizem quando o dinheiro volta e quais riscos você assume.',source:'banks'},
+ {title:'Simule e pratique',short:'Na prática',icon:'chart',question:'Uma simulação usa rendimento positivo e constante. O que ela garante?',options:['Nada sobre o retorno real: o resultado depende das hipóteses.','Que o investimento nunca vai cair.','Que todos os produtos terão o mesmo resultado.'],answer:0,explanation:'A conta ajuda a enxergar tempo e aportes. Na vida real, retornos variam; custos, impostos, inflação e perdas podem mudar o resultado.',source:'basics'}
+];
+
+return {investmentSources,investmentProducts,investmentLessons};
+})();
+
+modules["investments"]=(function(){
+const {icon}=modules["icons"];
+const {moneyInput,simulateGrowth}=modules["planning"];
+const {investmentProducts,investmentLessons,investmentSources}=modules["invest-content"];
+const KEY='finova-invest-learning-v1';
+const brl=value=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value);
+function mountInvestments(container,{toast=()=>{}}={}){
+ let completed=[];
+ try{const saved=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(saved))completed=[...new Set(saved.filter(n=>[0,1,2].includes(n)))];}catch{}
+ const state={step:0,filter:'all',compare:[],choices:{},simulation:{initial:0,monthly:100,months:24,annual:6}};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(completed));}catch{toast('Seu aprendizado continua nesta sessão. O navegador não permitiu salvar.');}};
+ const source=(key,label)=>`<a href="${investmentSources[key]}" target="_blank" rel="noopener noreferrer">${label} ${icon('arrow-up-right')}</a>`;
+ container.innerHTML=`<section class="invest-intro"><div><span class="hero-tag">${icon('bolt')} CONHECIMENTO ANTES DA DECISÃO</span><h2>Seu primeiro investimento?<br>Entender o que está fazendo.</h2><p>Três passos curtos, opções sem mistério e uma simulação para aprender fazendo.</p></div><div class="invest-intro-mark" aria-hidden="true">${icon('chart')}<span>UM PASSO DE CADA VEZ</span></div></section><div class="invest-progress"><span data-invest-progress></span><div class="progress-track"><span data-invest-progress-bar></span></div></div><nav class="invest-steps" aria-label="Etapas de aprendizado">${investmentLessons.map((l,i)=>`<button data-invest-step="${i}"><span>0${i+1}</span><strong>${l.short}</strong>${icon(l.icon)}</button>`).join('')}</nav><div data-invest-content></div><p class="invest-footnote">Conteúdo educativo: ajuda você a entender escolhas, sem indicar um produto específico para o seu perfil.</p>`;
+ const updateProgress=()=>{
+  container.querySelector('[data-invest-progress]').textContent=`${completed.length} de 3 etapas praticadas`;
+  container.querySelector('[data-invest-progress-bar]').style.width=`${completed.length/3*100}%`;
+  container.querySelectorAll('[data-invest-step]').forEach(b=>{b.setAttribute('aria-current',Number(b.dataset.investStep)===state.step?'step':'false');b.classList.toggle('completed',completed.includes(Number(b.dataset.investStep)));});
+ };
+ const productCard=p=>`<article class="invest-product"><div class="invest-product-top"><span>${icon(p.icon)}</span><label><input type="checkbox" data-invest-compare="${p.id}" ${state.compare.includes(p.id)?'checked':''}> Comparar</label></div><span class="invest-type">${p.group==='fixed'?'Renda fixa':'Renda variável'}</span><h3>${p.name}</h3><p>${p.summary}</p><details><summary>Entender em 30 segundos ${icon('chevron')}</summary><dl><dt>Risco</dt><dd>${p.risk}</dd><dt>Acesso ao dinheiro</dt><dd>${p.liquidity}</dd><dt>Proteção</dt><dd>${p.protection}</dd></dl><p>${p.detail}</p>${source(p.source,'Ler na fonte oficial')}</details></article>`;
+ const renderProducts=()=>{
+  container.querySelector('[data-invest-products]').innerHTML=investmentProducts.filter(p=>state.filter==='all'||p.group===state.filter).map(productCard).join('');
+  container.querySelectorAll('[data-invest-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.investFilter===state.filter)));
+  const products=state.compare.map(id=>investmentProducts.find(p=>p.id===id));
+  container.querySelector('[data-invest-comparison]').innerHTML=products.length===2?`<div class="invest-comparison"><div><h3>Compare o que importa</h3><button class="text-button" data-invest-action="clear-compare">Limpar comparação ${icon('close')}</button></div><div class="invest-comparison-scroll"><table><caption class="finance-sr-only">Comparação educativa de ${products.map(p=>p.name).join(' e ')}</caption><thead><tr><th>Antes de decidir</th>${products.map(p=>`<th>${p.name}</th>`).join('')}</tr></thead><tbody>${[['Risco','risk'],['Acesso ao dinheiro','liquidity'],['Proteção','protection']].map(([label,key])=>`<tr><th scope="row">${label}</th>${products.map(p=>`<td>${p[key]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p>Não é um ranking. Compare também custos, tributos, prazo e adequação ao seu objetivo.</p></div>`:`<p class="invest-compare-hint">${icon('help')} Selecione dois produtos para comparar. ${products.length?'Já escolheu '+products[0].name+'.':''}</p>`;
+ };
+ const renderSimulation=()=>{
+  const v=simulateGrowth(state.simulation),max=Math.max(1,...v.points.map(p=>Math.max(p.balance,p.deposited)));
+  const rateHint=container.querySelector('.sim-inputs .plan-hint');
+  if(rateHint)rateHint.textContent=`Taxa usada neste cenário: ${v.annual}% ao ano. É uma hipótese, sem vínculo com um produto.`;
+  const line=key=>v.points.map((p,i)=>`${i?'L':'M'}${(40+p.month/v.months*490).toFixed(2)},${(185-p[key]/max*155).toFixed(2)}`).join(' ');
+  container.querySelector('[data-invest-simulation]').innerHTML=`<div class="sim-results"><div><span>Você teria colocado</span><strong data-sim-deposited>${brl(v.deposited)}</strong></div><div><span>Saldo no cenário</span><strong data-sim-total>${brl(v.total)}</strong></div><div><span>Resultado hipotético</span><strong class="${v.result<0?'sim-loss':''}" data-sim-result>${brl(v.result)}</strong></div></div><svg class="sim-chart" viewBox="0 0 560 220" role="img" aria-label="Evolução hipotética em ${v.months} meses. Valor aportado ${brl(v.deposited)} e saldo ${brl(v.total)}."><path d="M40 25v160h490" fill="none" stroke="#e6dfef"/><path d="M40 107h490M40 30h490" stroke="#eee9f6" stroke-dasharray="4 5"/><path d="${line('deposited')}" fill="none" stroke="#b8b0c8" stroke-width="2.5" stroke-dasharray="5 5"/><path d="${line('balance')}" fill="none" stroke="#7652e8" stroke-width="3.5"/><text x="40" y="209">Hoje</text><text x="470" y="209">${v.months} meses</text></svg><div class="sim-legend"><span><i></i>Saldo hipotético</span><span><i></i>Dinheiro aportado</span></div>`;
+ };
+ const quizMarkup=()=>{
+  const lesson=investmentLessons[state.step],choice=state.choices[state.step],answered=choice!==undefined,correct=choice===lesson.answer;
+  return `<section class="invest-check" aria-labelledby="invest-check-title"><div class="eyebrow">DECISÃO RÁPIDA · ${state.step+1}/3</div><h3 id="invest-check-title">${lesson.question}</h3><div class="invest-check-options">${lesson.options.map((text,i)=>`<button data-invest-answer="${i}" class="${answered&&i===choice?(correct?'correct':'incorrect'):''}" aria-pressed="${choice===i}"><span>${String.fromCharCode(65+i)}</span>${text}</button>`).join('')}</div><div data-invest-feedback aria-live="polite">${answered?`<p class="invest-feedback ${correct?'':'wrong'}">${icon(correct?'check':'bulb')}<span><strong>${correct?'Boa! Etapa praticada.':'Vale pensar de novo.'}</strong> ${correct?lesson.explanation:'Volte ao resumo e tente outra alternativa.'}</span></p>`:''}</div><div class="invest-check-bottom">${source(lesson.source,'Consultar a CVM')} ${state.step<2?`<button class="primary-button" data-invest-action="next">Próximo passo ${icon('arrow')}</button>`:'<a class="primary-button" href="#financeiro">Levar para meu planejamento '+icon('arrow')+'</a>'}</div></section>`;
+ };
+ const render=()=>{
+  const lesson=investmentLessons[state.step];let body='';
+  if(state.step===0)body=`<div class="learn-section-heading"><div class="eyebrow">PASSO 01 · A BASE VEM PRIMEIRO</div><h2>Não precisa começar sabendo tudo.</h2><p>Antes de escolher uma aplicação, responda a três perguntas.</p></div><div class="invest-basics"><article><span>${icon('flag')}</span><h3>Para quê?</h3><p>Dê um nome e um prazo ao objetivo. Uma emergência e a aposentadoria pedem decisões diferentes.</p></article><article><span>${icon('clock')}</span><h3>Quando vou precisar?</h3><p>Liquidez é a facilidade de transformar a aplicação em dinheiro disponível. Confira prazos de resgate e carência.</p></article><article><span>${icon('shield')}</span><h3>Que risco existe?</h3><p>Renda fixa também tem riscos. Entenda o emissor, as oscilações e as condições antes de aplicar.</p></article></div><div class="invest-first-plan"><div>${icon('wallet')}<h3>Comece com o seu orçamento.</h3><p>Organize as contas, avalie dívidas de juros altos e construa sua reserva. Dinheiro para emergências pede baixo risco e liquidez.</p></div><a class="secondary-button" href="#financeiro">Calcular quanto guardar ${icon('arrow')}</a></div><div class="invest-vocabulary"><strong>Tradução rápida</strong><span><b>Rentabilidade</b> · quanto a aplicação ganha ou perde.</span><span><b>Diversificação</b> · distribuir riscos; ela não elimina a chance de perda.</span></div>`;
+  if(state.step===1)body=`<div class="learn-section-heading"><div class="eyebrow">PASSO 02 · TIRE AS SIGLAS DO CAMINHO</div><h2>Conheça possibilidades, sem receita pronta.</h2><p>Abra os cartões e compare dois produtos. O nome sozinho não define o risco.</p></div><div class="invest-filters" role="group" aria-label="Filtrar possibilidades de investimento">${[['all','Todas as opções'],['fixed','Renda fixa'],['variable','Renda variável']].map(([id,label])=>`<button data-invest-filter="${id}" aria-pressed="${state.filter===id}">${label}</button>`).join('')}</div><div data-invest-comparison></div><div class="invest-products" data-invest-products></div><p class="invest-inline-note">FGC tem limites e condições; cobertura não significa resgate imediato. ${source('fgc','Entenda a garantia')}</p>`;
+  if(state.step===2){const s=state.simulation;body=`<div class="learn-section-heading"><div class="eyebrow">PASSO 03 · MEXA NOS NÚMEROS</div><h2>O tempo e os aportes fazem diferença.</h2><p>Troque os valores e veja uma hipótese de evolução. Experimente também uma taxa negativa.</p></div><div class="invest-simulator"><div class="sim-inputs"><label>Valor inicial (R$)<input data-sim-input="initial" inputmode="decimal" value="${s.initial}" maxlength="14"></label><label>Aporte ao final de cada mês (R$)<input data-sim-input="monthly" inputmode="decimal" value="${s.monthly}" maxlength="14"></label><label>Por quantos meses?<input data-sim-input="months" type="number" min="1" max="360" value="${s.months}"></label><label>Taxa hipotética ao ano (%)<input data-sim-input="annual" type="number" min="-30" max="30" step="0.1" value="${s.annual}"></label><p class="plan-hint">A taxa de ${s.annual}% é só um exemplo, sem vínculo com um produto. Você pode alterá-la.</p><p class="plan-error" data-sim-error role="alert"></p></div><div class="sim-output" data-invest-simulation aria-live="polite"></div></div><p class="invest-inline-note">Simulação com taxa anual efetiva convertida para mensal e aportes no fim do mês. Valores nominais, sem impostos, taxas ou inflação. Não representa promessa de rendimento.</p>`;}
+  container.querySelector('[data-invest-content]').innerHTML=body+`<div data-invest-quiz>${quizMarkup()}</div><details class="learn-sources"><summary>Fontes para continuar aprendendo</summary>${source('basics','CVM · Risco, retorno e liquidez')}${source('reserve','CVM · Reserva de emergência')}${source('publicBonds','CVM · Títulos públicos')}${source('banks','CVM · Títulos bancários')}${source('etfs','CVM · ETFs')}${source('treasury','Tesouro Direto · Venda e resgate')}</details>`;
+  updateProgress();if(state.step===1)renderProducts();if(state.step===2)renderSimulation();
+ };
+ const click=event=>{
+  const button=event.target.closest('button');if(!button||!container.contains(button))return;
+  if(button.dataset.investStep!==undefined){state.step=Number(button.dataset.investStep);render();return;}
+  if(button.dataset.investFilter){state.filter=button.dataset.investFilter;renderProducts();return;}
+  if(button.dataset.investAnswer!==undefined){
+   const choice=Number(button.dataset.investAnswer);state.choices[state.step]=choice;
+   if(choice===investmentLessons[state.step].answer&&!completed.includes(state.step)){completed.push(state.step);save();}
+   container.querySelector('[data-invest-quiz]').innerHTML=quizMarkup();updateProgress();return;
+  }
+  if(button.dataset.investAction==='next'){state.step++;render();container.querySelector('.invest-steps').scrollIntoView({block:'start',behavior:'smooth'});}
+  if(button.dataset.investAction==='clear-compare'){state.compare=[];renderProducts();}
+ };
+ const change=event=>{
+  const id=event.target.dataset.investCompare;if(!id)return;
+  if(event.target.checked){if(state.compare.length===2){event.target.checked=false;toast('Compare duas opções por vez. Limpe a seleção para trocar.');return;}state.compare.push(id);}else state.compare=state.compare.filter(item=>item!==id);
+  renderProducts();
+ };
+ const input=event=>{
+  const key=event.target.dataset.simInput;if(!key)return;
+  const value=['initial','monthly'].includes(key)?moneyInput(event.target.value):Number(event.target.value);
+  const max={initial:10000000,monthly:1000000,months:360,annual:30}[key],min=key==='annual'?-30:key==='months'?1:0;
+  const invalid=event.target.value.trim()===''||!Number.isFinite(value)||value<min||value>max||(key==='months'&&!Number.isInteger(value));
+  event.target.setAttribute('aria-invalid',String(invalid));container.querySelector('[data-sim-error]').textContent=invalid?`Use um valor válido entre ${min} e ${max}.`:'';
+  if(!invalid){state.simulation[key]=value;renderSimulation();}
+ };
+ container.addEventListener('click',click);container.addEventListener('change',change);container.addEventListener('input',input);render();
+ return {destroy(){container.removeEventListener('click',click);container.removeEventListener('change',change);container.removeEventListener('input',input);container.innerHTML='';}};
+}
+
+return {mountInvestments};
+})();
+
 modules["app"]=(function(){
 const {journeyMarkup}=modules["journey"];
 const {levels}=modules["questions"];
 const {icon}=modules["icons"];
 const {mountFinance}=modules["finance"];
+const {mountInvestments}=modules["investments"];
 const {STORAGE_KEY,emptyProgress,normalizeProgress,countLevel,currentLevel,isUnlocked,recordAnswer,streak,bestStreak}=modules["progress"];
 
 const main=document.querySelector('#main');
@@ -701,7 +904,7 @@ function renderAchievements(){
  const unlocked=badges.filter(b=>b.earned).length;
  main.innerHTML=`${heading('RESPEITA A EVOLUÇÃO','Cada conquista é sua.','Desafios vencidos, conhecimento que fica. Dá uma olhada no seu progresso.')}<section class="achievements-intro">${icon('trophy')}<div><h2>${unlocked} de ${badges.length} conquistas desbloqueadas</h2><p>${unlocked?'Você está mandando bem. Continue jogando para desbloquear as próximas conquistas.':'Seu primeiro XP está a uma questão de distância. Bora buscar?'} <a href="#jornada" class="text-button">Voltar para a jornada ${icon('arrow')}</a></p></div></section><section class="badges-grid" aria-label="Suas conquistas">${badges.map(b=>`<article class="badge-card ${b.earned?'earned':''}"><div class="badge-emblem">${icon(b.icon)}</div><h3>${b.title}</h3><p>${b.description}</p><span class="badge-status">${icon(b.earned?'check':'lock')}${b.earned?'Desbloqueada':'Em progresso'}</span></article>`).join('')}</section>`;
 }
-function render(){financeView?.destroy();financeView=null;const page=['financeiro','conquistas'].includes(location.hash.slice(1))?location.hash.slice(1):'jornada';document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===page);if(el.dataset.page===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});updateHeader();if(page==='financeiro'){main.innerHTML='';const content=document.createElement('div');main.append(content);financeView=mountFinance(content,{icon,toast});}else if(page==='conquistas')renderAchievements();else renderJourney();}
+function render(){financeView?.destroy();financeView=null;const page=['financeiro','conquistas','investir'].includes(location.hash.slice(1))?location.hash.slice(1):'jornada';document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===page);if(el.dataset.page===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});updateHeader();if(page==='financeiro'||page==='investir'){main.innerHTML=page==='investir'?heading('CONHECIMENTO QUE RENDE','Aprender a investir.','Entenda as possibilidades, teste suas escolhas e avance no seu ritmo.'):'';const content=document.createElement('div');main.append(content);financeView=page==='investir'?mountInvestments(content,{toast}):mountFinance(content,{icon,toast});}else if(page==='conquistas')renderAchievements();else renderJourney();}
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
 
 function openHelp(){const dialog=document.querySelector('#help-dialog');dialog.innerHTML=`<div class="dialog-title-row"><h2 id="help-title">Bora entender o jogo?</h2><button class="icon-button" id="close-help" aria-label="Fechar ajuda">${icon('close')}</button></div><p class="help-intro">Na Finova, aprender e cuidar da grana andam juntos.</p><ol class="help-steps"><li><span><strong>Aprenda com 20 questões.</strong><br>São quatro níveis com situações do dia a dia.</span></li><li><span><strong>Acerte cinco e avance.</strong><br>Cada questão diferente vale 10 XP. Errou? Leia a explicação e tente outra vez.</span></li><li><span><strong>Pratique na sua planilha.</strong><br>Registre receitas e despesas na aba Meu dinheiro, organizada a partir do modelo enviado.</span></li></ol><p class="help-footnote">Seu progresso e seus lançamentos ficam neste navegador. Exporte seus registros financeiros em CSV para guardar uma cópia.</p>`;document.querySelector('#close-help').onclick=()=>dialog.close();dialog.showModal();}

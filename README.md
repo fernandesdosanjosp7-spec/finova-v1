@@ -4,6 +4,10 @@ Plataforma em português com uma jornada de aprendizado e uma aba de controle fi
 
 O controle financeiro adapta a estrutura da **Planilha de Organização Financeira do Primo Pobre — Versão 2026**, com receitas, despesas essenciais e não essenciais. Permite cadastrar, editar e excluir lançamentos, acompanhar o saldo por mês e importar ou exportar CSV.
 
+Em **Meu dinheiro**, o planejador divide renda, despesas e dinheiro a guardar, com percentual ajustável. Calcula a meta e o prazo estimado da reserva de emergência, sem contar os aportes duas vezes. O botão “Usar números deste mês” carrega receitas e despesas essenciais dos lançamentos; a categoria Investimentos fica fora da base da reserva. Os valores podem ser revisados manualmente.
+
+Em **Investir**, há três etapas curtas com exercícios e progresso próprio, oito possibilidades de investimento, comparação de duas opções e um simulador de aportes. A simulação usa taxa anual efetiva convertida para mensal e aportes no fim do mês; aceita cenários negativos e não desconta impostos, taxas ou inflação. As taxas são hipóteses educativas. As fontes oficiais estão acessíveis na interface.
+
 Para executar, abra um terminal nesta pasta e rode:
 
 ```sh
@@ -19,6 +23,7 @@ Para verificar a lógica de aprendizado e o controle financeiro:
 
 ```sh
 node --test tests/progress.test.mjs
+node --test tests/planning.test.mjs
 node scripts/verify-finance.mjs
 ```
 

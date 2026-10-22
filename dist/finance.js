@@ -1,3 +1,4 @@
+import {mountBudget} from './budget.js';
 const STORAGE_KEY = "trilha-financeira-ledger-v1";
 const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -165,6 +166,7 @@ export function mountFinance(container, { toast } = {}) {
       </div>
       <div data-finance-demo-banner></div>
       <div class="finance-cards" data-finance-cards></div>
+      <div class="finance-plan-link"><span>Seu dinheiro pode ter um plano.</span><button class="finance-text-button" data-finance-action="plan">Quanto guardar e quanto deixar para emergências? ${svg("chevron")}</button></div>
       <div class="finance-workspace">
         <section class="finance-ledger" aria-labelledby="finance-ledger-title">
           <div class="finance-section-top"><div><p class="finance-eyebrow">TUDO NO SEU RADAR</p><h2 id="finance-ledger-title">Seus lançamentos</h2></div><button type="button" class="finance-primary" data-finance-action="add">${svg("plus")} Novo lançamento</button></div>
@@ -176,6 +178,7 @@ export function mountFinance(container, { toast } = {}) {
         <aside class="finance-sidebar"><section class="finance-breakdown" aria-labelledby="finance-breakdown-title"><div class="finance-section-title"><span class="finance-small-icon">${svg("wallet")}</span><h2 id="finance-breakdown-title">Para onde vai?</h2></div><p class="finance-sidebar-subtitle">Uma visão das despesas do mês.</p><div data-finance-breakdown></div></section>
         <section class="finance-reserve"><span class="finance-reserve-icon">${svg("leaf")}</span><p class="finance-eyebrow">PENSE NO SEU EU DO FUTURO</p><h3>Um plano para<br>os imprevistos.</h3><p>O modelo da sua planilha usa 6 meses de despesas essenciais como referência.</p><div data-finance-reserve></div><span class="finance-reserve-note">Referência do modelo, calculada sobre este mês.</span></section></aside>
       </div>
+      <div data-finance-budget></div>
       <div class="finance-source-note">${svg("sheet")}<p>Baseada na sua <strong>Planilha de Organização Financeira 2026</strong>, com categorias de receitas, despesas essenciais e não essenciais. Seus lançamentos ficam salvos neste navegador.</p><button type="button" class="finance-text-button" data-finance-action="demo">Experimentar exemplo ${svg("chevron")}</button></div>
       <div class="finance-live" role="status" aria-live="polite"></div>
       <dialog class="finance-dialog" data-finance-dialog></dialog>
@@ -296,6 +299,7 @@ export function mountFinance(container, { toast } = {}) {
     if (button.dataset.financeFilter) { state.filter = button.dataset.financeFilter; update(); return; }
     const action = button.dataset.financeAction;
     if (action === "add") showEntryForm();
+    else if (action === "plan") container.querySelector('[data-finance-budget]').scrollIntoView({block:'start',behavior:'smooth'});
     else if (action === "close-dialog") closeDialog();
     else if (action === "demo") startDemo();
     else if (action === "leave-demo") { state.demo = false; state.filter = "all"; state.search = ""; container.querySelector("[data-finance-search]").value = ""; update(); }
@@ -327,6 +331,12 @@ export function mountFinance(container, { toast } = {}) {
   container.addEventListener("input", handleInput);
   container.querySelector("[data-finance-file]").addEventListener("change", handleFile);
   dialog.addEventListener("click", (event) => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog(); } });
+  const budgetView=mountBudget(container.querySelector('[data-finance-budget]'),{toast:notice,getMonthData:()=>{
+    if(state.demo)return {demo:true};
+    const month=selectedEntries();const totals=calculateTotals(month);
+    const contributions=month.filter(item=>item.type==='expense'&&item.group==='essential'&&item.category==='Investimentos').reduce((sum,item)=>sum+Math.round(item.amount*100),0)/100;
+    return {income:totals.income,essentials:Math.max(0,Math.round((totals.essential-contributions)*100)/100)};
+  }});
   update();
-  return { destroy() { destroyed = true; closeDialog(); container.removeEventListener("click", handleClick); container.removeEventListener("change", handleChange); container.removeEventListener("input", handleInput); container.innerHTML = ""; }, refresh: update };
+  return { destroy() { destroyed = true; budgetView.destroy(); closeDialog(); container.removeEventListener("click", handleClick); container.removeEventListener("change", handleChange); container.removeEventListener("input", handleInput); container.innerHTML = ""; }, refresh: update };
 }
