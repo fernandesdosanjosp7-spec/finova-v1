@@ -22,8 +22,9 @@ const query=(selector,expression='!!el')=>evaluate(`(()=>{const el=document.quer
 async function waitFor(selector){await until(()=>query(selector),selector);}
 async function click(selector){await waitFor(selector);const rect=await query(selector,`(()=>{if(el.disabled)throw new Error('Button disabled: ${selector}');el.scrollIntoView({block:'center',behavior:'instant'});const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);await command('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...rect});await command('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...rect});await pause(30);}
 async function fill(selector,value){if(selector.startsWith('[name='))selector='[data-finance-form] '+selector;await waitFor(selector);await query(selector,`(()=>{el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);}
-async function navigate(hash='jornada'){await command('Page.navigate',{url:`${base}/#${hash}`});await waitFor(hash==='financeiro'?'[data-finance-action="add"]':'#start-journey');}
-async function reload(selector='#start-journey'){await command('Page.reload',{ignoreCache:true});await waitFor(selector);}
+async function interactive(){await until(()=>evaluate('document.readyState==="complete"&&!!document.querySelector("[data-page][aria-current=page]")'),'interactive application');}
+async function navigate(hash='jornada'){await command('Page.navigate',{url:`${base}/#${hash}`});await interactive();await waitFor(hash==='financeiro'?'[data-finance-action="add"]':'#start-journey');}
+async function reload(selector='#start-journey'){await command('Page.reload',{ignoreCache:true});await interactive();await waitFor(selector);}
 async function metrics(width,height){viewportWidth=width;await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});}
 async function screenshot(name){await evaluate('window.scrollTo({top:0,behavior:"instant"})');await pause(500);const {data}=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile(path.join(out,name),Buffer.from(data,'base64'));report.screenshots.push(name);}
 async function overflow(label){const info=await evaluate(`(()=>({viewport:innerWidth,clientWidth:document.documentElement.clientWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,visualViewport:{width:visualViewport.width,offsetLeft:visualViewport.offsetLeft,offsetTop:visualViewport.offsetTop,pageTop:visualViewport.pageTop},toast:(()=>{const r=document.querySelector('#toast').getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,cssLeft:getComputedStyle(document.querySelector('#toast')).left}})(),offenders:[...document.querySelectorAll('body *')].filter(el=>{const r=el.getBoundingClientRect();return r.width&&r.right>${viewportWidth}+1&&!el.closest('dialog:not([open])')}).slice(0,25).map(el=>({tag:el.tagName,class:el.className,right:el.getBoundingClientRect().right}))}))()`);assert(info.document<=viewportWidth+1,`No page horizontal overflow: ${label}`,JSON.stringify(info));}
@@ -57,7 +58,15 @@ try{
     report.after=await bounds();console.log(JSON.stringify(report.after));await screenshot('mobile-probe-after.png');
     assert(report.after.scrollWidth<=390,'Positioned table headers contain hidden text');report.success=true;
   }else{
-  await metrics(1440,1000);await navigate();await evaluate('localStorage.clear()');await reload();
+  await metrics(1440,1000);
+  await command('Emulation.setScriptExecutionDisabled',{value:true});
+  await command('Page.navigate',{url:base+'/'});
+  await waitFor('#start-journey');
+  assert(await query('#main','el.textContent.includes("Seu futuro. Suas regras.")'),'Root opens the home screen even before JavaScript runs');
+  await screenshot('desktop-home-before-javascript.png');
+  await command('Emulation.setScriptExecutionDisabled',{value:false});
+  await reload();await evaluate('localStorage.clear()');await reload();
+  assert(await evaluate('location.pathname==="/"&&document.querySelector("[data-page=jornada]").getAttribute("aria-current")==="page"'),'Direct root link selects the home screen');
   await screenshot('desktop-jornada.png');await overflow('desktop jornada');
   assert(await evaluate('document.title.startsWith("Finova")&&document.querySelector(".brand").textContent.includes("Finova")'),'Finova name is applied');
   assert(await query('.avatar','!el'),'Decorative profile is removed');

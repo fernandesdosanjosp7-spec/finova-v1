@@ -7,10 +7,11 @@ O controle financeiro adapta a estrutura da **Planilha de Organização Financei
 Para executar, abra um terminal nesta pasta e rode:
 
 ```sh
+node scripts/build-client.mjs
 node scripts/serve.mjs
 ```
 
-Acesse **http://127.0.0.1:4173**. O projeto usa HTML, CSS e JavaScript, sem instalação de dependências.
+Acesse **http://127.0.0.1:4173**. O projeto usa HTML, CSS e JavaScript, sem instalação de dependências. O comando de build atualiza a tela inicial no HTML e gera um único arquivo de JavaScript para o navegador. Execute-o após alterar os arquivos da interface.
 
 O progresso e os lançamentos ficam no `localStorage`, vinculados ao navegador e ao endereço da plataforma. Os dados não são sincronizados com um servidor nem entre dispositivos. Use **Exportar CSV** para guardar uma cópia dos lançamentos do mês selecionado; **Importar CSV** permite restaurá-los. O CSV financeiro não inclui o progresso das questões.
 
