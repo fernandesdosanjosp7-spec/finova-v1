@@ -1,0 +1,257 @@
+/* Finova's shared dark palette, including interactive and feedback states. */
+:root {
+  color-scheme: dark;
+  --bg: #14111d;
+  --surface: #211b2e;
+  --surface-raised: #2b233a;
+  --ink: #f4effa;
+  --muted: #bcacc9;
+  --line: #443653;
+  --orange: #7652e8;
+  --orange-dark: #5b37c9;
+  --green: #c3a4ff;
+  --mint: #302342;
+  --accent: #c3a4ff;
+  --lime: #d2f874;
+  --success-bg: #263522;
+  --success: #c5e99b;
+  --warning-bg: #392b21;
+  --warning: #f3c39c;
+  --error-bg: #3b2232;
+  --error: #ffb3c5;
+}
+
+body { background: var(--bg); color: var(--ink); }
+::selection { background: #6741a0; color: #fff; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+summary:focus-visible, .finance-shell button:focus-visible,
+.finance-shell input:focus-visible, .finance-shell select:focus-visible {
+  outline-color: var(--lime);
+}
+.skip-link { background: #5b37c9; color: #fff; }
+.sidebar { background: #191522; }
+.topbar { background: #191522; }
+.brand-dot, .mobile-brand span { color: var(--accent); }
+.brand-caption, .nav-caption, .topbar-label, .sidebar-footer,
+.sidebar-footer span, .page-footer, .date-chip { color: var(--muted); }
+.nav-link { color: var(--muted); }
+.nav-link:hover { background: var(--surface-raised); color: var(--ink); }
+.nav-link.active, .nav-link.active:hover { background: #35264d; color: #d9c5ff; }
+.nav-dot, .live-dot { background: var(--accent); }
+.sidebar-note { background: #272033; border-color: var(--line); }
+.sidebar-note p, .help-button { color: var(--muted); }
+.small-sun { color: var(--lime); }
+.mission-blocks i { background: #4b3b60; }
+.mission-blocks i:first-child { background: var(--lime); }
+.streak-pill { background: var(--warning-bg); border-color: #69503b; color: var(--warning); }
+.xp-pill { background: #302342; border-color: #594272; color: #d3b9ff; }
+.eyebrow, .finance-eyebrow { color: var(--accent); }
+.page-heading p, .section-heading p { color: var(--muted); }
+
+.hero, .invest-intro { background: #261b39; box-shadow: inset 0 0 0 1px #4a355f; }
+.hero-tag { background: #362847; border-color: #68517f; color: #ddf6ae; }
+.hero-copy p, .hero-micro, .invest-intro p, .invest-intro-mark>span { color: #c5b5d4; }
+.hero .primary-button { background: var(--lime); color: #263514; border-color: var(--lime); }
+.hero .primary-button:hover { background: #dfff99; }
+.primary-button, .finance-primary { background: #7652e8; border-color: #9977ff; color: #fff; }
+.primary-button:hover, .finance-primary:hover { background: #6540d5; }
+.finance-danger { background: #8c3451; color: #fff; }
+.finance-danger:hover { background: #a33e5f; }
+.primary-button:active { box-shadow: 0 1px 0 #4d2b98; }
+.hero .primary-button:active { box-shadow: 0 1px 0 #91ad48; }
+.secondary-button, .finance-secondary {
+  background: var(--surface-raised); border-color: var(--line); color: #ddc9fa;
+}
+.secondary-button:hover, .finance-secondary:hover { background: #3b2c50; color: var(--ink); }
+.text-button, .finance-text-button, .finance-empty-link,
+.finance-plan-link .finance-text-button { color: var(--accent); }
+.text-button:hover, .finance-text-button:hover, .finance-empty-link:hover { color: #e2cfff; }
+
+.stat-card, .level-card, .daily-card, .badge-card, .completion-stats>div,
+.finance-stat, .finance-ledger, .finance-breakdown, .money-planner,
+.invest-basics article, .invest-check, .invest-product, .invest-comparison,
+.invest-simulator { background: var(--surface); border-color: var(--line); }
+.stat-symbol, .level-icon, .badge-emblem, .finance-stat-icon,
+.invest-basics article>span, .invest-product-top>span {
+  background: #35264b; color: #c5a6ff;
+}
+.stat-symbol.peach, .level-card:nth-child(2) .level-icon,
+.invest-basics article:nth-child(2)>span { background: #22324c; color: #a6c6ff; }
+.level-card:nth-child(3) .level-icon { background: #3d2639; color: #efaccd; }
+.stat-symbol.lilac, .level-card:nth-child(4) .level-icon,
+.invest-basics article:nth-child(3)>span { background: #303820; color: #d2e79a; }
+.stat-label, .stat-value small, .stat-detail, .level-card p, .level-progress-label,
+.level-progress-label .icon, .level-lock-note, .daily-card p, .finance-cta p,
+.badge-card p, .completion>p, .completion-stats>div { color: var(--muted); }
+.level-card.available { border-color: #a07aeb; box-shadow: 0 0 0 2px #35264b; }
+.level-card.available:hover, .level-card.completed:hover { box-shadow: 0 8px 24px #0004; }
+.level-card.completed, .badge-card.earned { border-color: #7c659c; }
+.level-number { color: #9f88b9; }
+.level-status, .level-button { color: var(--accent); }
+.level-button, .level-lock-note { border-color: var(--line); }
+.level-card.locked h3 { color: #d0bfdc; }
+.level-card.locked p, .level-card.locked .level-status { color: #ac9ab9; }
+.progress-track, .finance-composition-bar { background: #40334f; }
+.progress-track>span { background: #ac86ff; }
+.level-card.completed .progress-track>span { background: var(--lime); }
+.daily-symbol { background: #3c3020; color: #f2ce83; }
+.mini-label { color: #edc681; }
+.finance-cta, .achievements-intro, .finance-reserve, .invest-first-plan {
+  background: #2c213d; border-color: #574169;
+}
+.finance-cta h3, .achievements-intro h2, .finance-reserve h3,
+.learn-section-heading h2, .invest-check h3 { color: var(--ink); }
+.finance-cta>.icon, .achievements-intro>.icon { color: var(--accent); }
+.finance-cta .text-button { color: var(--accent); }
+.achievements-intro p { color: var(--muted); }
+.badge-status { background: var(--surface-raised); color: var(--muted); }
+.badge-card.earned .badge-emblem { background: #3b2b52; color: #d0b2ff; }
+.earned .badge-status { background: var(--success-bg); color: var(--success); }
+
+dialog, .lesson-dialog, .help-dialog, .finance-dialog {
+  background: var(--surface); border-color: var(--line); color: var(--ink);
+  box-shadow: 0 24px 90px #0008;
+}
+dialog::backdrop, .finance-dialog::backdrop { background: #09060fb3; }
+.lesson-body h2, .completion h2, .help-steps strong { color: var(--ink); }
+.lesson-label, .question-topic { color: var(--accent); }
+.lesson-back, .lesson-count, .lesson-actions span, .help-intro, .help-steps li,
+.help-footnote, .icon-button { color: var(--muted); }
+.answer-option, .invest-check-options>button {
+  background: var(--surface-raised); border-color: #665276;
+  box-shadow: 0 2px 0 #15101d; color: var(--ink);
+}
+.option-letter, .invest-check-options>button>span {
+  background: #211a2d; border-color: #665276; color: #d6c2ee;
+}
+.answer-option:not(:disabled):hover, .invest-check-options>button:hover {
+  background: #3a2a50; border-color: #bc94fa;
+}
+.answer-option.selected {
+  background: #3b2855; border-color: #bc94fa;
+  box-shadow: 0 2px 0 #5b3f7c; color: #ebdcff;
+}
+.answer-option.correct, .invest-check-options>button.correct {
+  background: var(--success-bg); border-color: #8eaf6c;
+  box-shadow: 0 2px 0 #465d35; color: var(--success);
+}
+.answer-option.incorrect, .invest-check-options>button.incorrect {
+  background: var(--error-bg); border-color: #c57a96;
+  box-shadow: 0 2px 0 #63354a; color: var(--error);
+}
+.lesson-feedback, .invest-feedback, .plan-notice {
+  background: var(--success-bg); color: var(--success);
+}
+.lesson-feedback.wrong, .invest-feedback.wrong {
+  background: var(--error-bg); color: var(--error);
+}
+.completion-emblem { background: #3a2950; color: #d4b6ff; box-shadow: 0 0 0 10px #2b2239; }
+.completion-stats strong { color: var(--accent); }
+.help-steps li::before { background: #3a2950; color: #ddc5ff; }
+.toast, .finance-live { background: #38284e; color: var(--ink); box-shadow: 0 8px 28px #0005; }
+
+.finance-page-heading>div>p:last-child, .finance-stat-heading,
+.finance-stat-hint, .finance-description div>span, .finance-table-bottom,
+.finance-empty p, .finance-sidebar-subtitle, .finance-breakdown-line>span,
+.finance-breakdown-total span, .finance-breakdown-caption,
+.finance-reserve>p:not(.finance-eyebrow), .finance-reserve-note,
+.finance-source-note p, .finance-form>label, .finance-form-grid>label,
+.finance-form-note, .finance-confirm p { color: var(--muted); }
+.finance-stat-balance { background: #302342; border-color: #75558e; }
+.finance-stat-balance .finance-stat-hint { color: #cfbddf; }
+.finance-stat-balance .finance-stat-icon { background: #463456; color: var(--lime); }
+.finance-stat-expense .finance-stat-icon, .finance-row-icon { background: #3b2636; color: #f0abc8; }
+.finance-row-income { background: var(--success-bg); color: var(--success); }
+.finance-stat-balance.finance-card-negative { background: var(--error-bg); border-color: #ac6682; }
+.finance-table td { color: var(--muted); border-color: var(--line); }
+.finance-table th { background: #292134; color: #d3c2e3; }
+.finance-table td.finance-value-income { color: var(--success); }
+.finance-table td.finance-value-expense { color: #e5b4ed; }
+.finance-row-actions button { color: #c5afd7; }
+.finance-row-actions button:hover { background: #3b2c50; color: var(--ink); }
+.finance-row-actions button:last-child:hover { background: var(--error-bg); color: var(--error); }
+.finance-category { background: #30263e; color: #d2bfe4; }
+.finance-filters, .finance-type-selector { background: #17131f; }
+.finance-filters button, .finance-type-selector button { color: var(--muted); }
+.finance-filters button[aria-pressed=true], .finance-type-selector button[aria-pressed=true] {
+  background: #3b2b50; color: #e0caff; box-shadow: 0 1px 4px #0003;
+}
+.finance-type-selector button[data-finance-form-type=income][aria-pressed=true] {
+  background: var(--success-bg); color: var(--success);
+}
+.finance-month-picker, .finance-search,
+.finance-form input:not([type=hidden]), .finance-form select,
+.plan-inputs input, .plan-inputs select, .plan-money-field, .sim-inputs input {
+  background: #191420; border-color: #6a567a; color: var(--ink);
+}
+.finance-month-picker select { background: transparent; color: var(--ink); }
+.finance-month-picker>button { color: var(--accent); }
+.finance-month-picker>button:hover, .finance-close { background: #35283f; color: #d9c7e9; }
+.finance-search input { color: var(--ink); }
+input::placeholder, .finance-form input::placeholder,
+.finance-search input::placeholder { color: #b09dbf; opacity: 1; }
+.finance-search input:focus-visible { outline-color: var(--lime)!important; }
+.finance-empty-illustration, .finance-reserve-icon { background: #3a2a4d; color: #cdb1f5; }
+.finance-empty-illustration>span { background: #8c65dc; border-color: var(--surface); color: #fff; }
+.finance-small-icon, .finance-reserve .finance-eyebrow { color: var(--accent); }
+.finance-reserve:after { border-color: #5c4670; box-shadow: 0 0 0 12px #2c213d, 0 0 0 13px #4a365f; }
+.finance-reserve-value, .finance-source-note strong, .finance-confirm p strong { color: #dcc4ff; }
+.finance-source-note { border-color: #6a567a; color: var(--muted); }
+.finance-source-note .finance-text-button { color: var(--accent); }
+.finance-demo-banner, .plan-notice.attention { background: var(--warning-bg); border-color: #72563d; color: var(--warning); }
+.finance-demo-banner button { color: #ffd4ad; }
+.finance-confirm-icon { background: var(--error-bg); color: var(--error); }
+.finance-confirm-import { background: var(--success-bg); color: var(--success); }
+.finance-form-error, .plan-error { color: var(--error); }
+
+.finance-plan-link, .plan-hint, .plan-heading p, .plan-guide p, .plan-guide span,
+.plan-inputs label, .sim-inputs label, .plan-money-field>span,
+.plan-allocation span, .plan-allocation small, .plan-reserve-goal>div>span,
+.plan-reserve-goal>p, .plan-reserve-goal>small, .plan-bottom p,
+.learn-sources, .learn-sources summary, .learn-sources a,
+.learn-section-heading>p, .invest-progress>span, .invest-basics p,
+.invest-first-plan p, .invest-vocabulary, .invest-footnote,
+.invest-product>p, .invest-product details, .invest-product dd,
+.invest-product-top>label, .invest-compare-hint, .invest-comparison td,
+.invest-comparison>p, .invest-inline-note, .sim-results span, .sim-legend {
+  color: var(--muted);
+}
+.plan-guide, .plan-allocation>div, .plan-reserve-priority {
+  background: #2c223c; border-color: var(--line);
+}
+.plan-guide p, .plan-reserve-goal, .invest-product details,
+.invest-comparison th, .invest-comparison td { border-color: var(--line); }
+.plan-guide strong, .plan-range-label>strong, .plan-allocation strong,
+.plan-reserve-goal strong, .plan-bottom a, .invest-vocabulary strong,
+.invest-vocabulary b, .invest-product dt, .invest-product summary,
+.invest-product details>a, .invest-inline-note a, .invest-check-bottom>a:not(.primary-button) {
+  color: var(--accent);
+}
+.plan-allocation>div:last-child { background: #2a3021; border-color: #4e5c36; }
+.plan-allocation>div:last-child strong { color: var(--lime); }
+.invest-intro-mark { background: #38274b; border-color: #74558e; }
+.invest-steps>button, .invest-filters>button {
+  background: var(--surface); border-color: var(--line); color: var(--muted);
+}
+.invest-steps>button>span { color: #b7a0cd; }
+.invest-steps>button[aria-current=step], .invest-filters>button[aria-pressed=true] {
+  background: #39294f; border-color: #ac83df; color: #e0c9ff; box-shadow: 0 0 0 2px #281d37;
+}
+.invest-steps>button[aria-current=step]>span { color: #d8bdff; }
+.invest-steps>button.completed { border-color: #7d9861; }
+.invest-steps>button.completed>.icon { color: var(--success); }
+.invest-first-plan .secondary-button { background: #38294a; border-color: #75568f; color: #e0c9ff; }
+.invest-first-plan>div>.icon { color: var(--accent); }
+.invest-type { background: #372946; color: #dcc1f7; }
+.invest-product-top input { accent-color: #b590f2; }
+.invest-comparison th { background: #31253f; color: #e0c9f5; }
+.invest-comparison tbody th { background: #292133; border-color: var(--line); }
+.sim-results strong { color: #c9a4ff; }
+.sim-results>div:first-child strong { color: #d5c4e4; }
+.sim-results strong.sim-loss { color: var(--error); }
+.sim-chart text { fill: var(--muted); }
+.sim-chart path[stroke="#e6dfef"], .sim-chart path[stroke="#eee9f6"] { stroke: var(--line); }
+.sim-chart path[stroke="#7652e8"] { stroke: #b28ae8; }
+.sim-chart path[stroke="#b8b0c8"] { stroke: #a591b6; }
+.sim-legend i { background: #b28ae8; }
+.sim-legend>span:last-child i { background: #a591b6; }
