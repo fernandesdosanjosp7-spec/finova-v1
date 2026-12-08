@@ -32,17 +32,11 @@ summary:focus-visible, .finance-shell button:focus-visible,
 .sidebar { background: #191522; }
 .topbar { background: #191522; }
 .brand-dot, .mobile-brand span { color: var(--accent); }
-.brand-caption, .nav-caption, .topbar-label, .sidebar-footer,
-.sidebar-footer span, .page-footer, .date-chip { color: var(--muted); }
+.brand-caption, .nav-caption, .topbar-label, .page-footer, .date-chip { color: var(--muted); }
 .nav-link { color: var(--muted); }
 .nav-link:hover { background: var(--surface-raised); color: var(--ink); }
 .nav-link.active, .nav-link.active:hover { background: #35264d; color: #d9c5ff; }
 .nav-dot, .live-dot { background: var(--accent); }
-.sidebar-note { background: #272033; border-color: var(--line); }
-.sidebar-note p, .help-button { color: var(--muted); }
-.small-sun { color: var(--lime); }
-.mission-blocks i { background: #4b3b60; }
-.mission-blocks i:first-child { background: var(--lime); }
 .streak-pill { background: var(--warning-bg); border-color: #69503b; color: var(--warning); }
 .xp-pill { background: #302342; border-color: #594272; color: #d3b9ff; }
 .eyebrow, .finance-eyebrow { color: var(--accent); }

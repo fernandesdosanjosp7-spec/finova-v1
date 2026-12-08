@@ -17,16 +17,10 @@ const paths = {
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',
  book:'<path d="M12 5C8 2 5 3 2 4v15c3-1 6-2 10 1 4-3 7-2 10-1V4c-3-1-6-2-10 1Zm0 0v15"/>',
  chart:'<path d="M4 3v17h17M8 15l4-5 4 3 5-8"/>',
- plus:'<path d="M12 5v14M5 12h14"/>',
  close:'<path d="m6 6 12 12M6 18 18 6"/>',
- star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z"/>',
  trophy:'<path d="M7 3h10v7a5 5 0 0 1-10 0V3Zm0 2H3v3a5 5 0 0 0 5 5m9-8h4v3a5 5 0 0 1-5 5m-4 2v6m-5 0h10"/>',
  bulb:'<path d="M9 18h6m-6 3h6M8 14a6 6 0 1 1 8 0l-1 2H9l-1-2Z"/>',
  repeat:'<path d="m17 1 4 4-4 4M3 11V8a3 3 0 0 1 3-3h15M7 23l-4-4 4-4m14-2v3a3 3 0 0 1-3 3H3"/>',
  coins:'<ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 2 3 3 6 3m-6-3v4c0 2 3 3 6 3m0-8v10c0 2 3 3 6 3s6-1 6-3V9"/><ellipse cx="15" cy="9" rx="6" ry="3"/>',
- download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
- upload:'<path d="M12 16V3M7 8l5-5 5 5M4 16v5h16v-5"/>',
- edit:'<path d="m14 5 5 5M3 21l5-1L21 7a3.5 3.5 0 0 0-5-5L3 15v6Z"/>',
- trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>'
 };
 export function icon(name,className='') {return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.seed}</svg>`;}

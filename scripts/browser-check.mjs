@@ -20,7 +20,33 @@ function command(method,params={}){return new Promise((resolve,reject)=>{const i
 async function evaluate(expression){const response=await command('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(response.exceptionDetails)throw new Error(response.exceptionDetails.exception?.description||response.exceptionDetails.text);return response.result.value;}
 const query=(selector,expression='!!el')=>evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});return ${expression}})()`);
 async function waitFor(selector){await until(()=>query(selector),selector);}
-async function click(selector){await waitFor(selector);const rect=await query(selector,`(()=>{if(el.disabled)throw new Error('Button disabled: ${selector}');el.scrollIntoView({block:'center',behavior:'instant'});const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);await command('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...rect});await command('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...rect});await pause(30);}
+async function click(selector){
+  await until(()=>query(selector,`!!el&&el.isConnected&&!el.matches(':disabled,[aria-disabled="true"]')&&!el.closest('[inert],dialog:not([open])')&&el.getClientRects().length>0&&getComputedStyle(el).visibility==='visible'&&Number(getComputedStyle(el).opacity)>0`),`visible and enabled: ${selector}`);
+  await query(selector,`(()=>{el.scrollIntoView({block:'center',inline:'center',behavior:'instant'});return true})()`);
+  let previous=null,stable=0;
+  const point=await until(async()=>{
+    const rect=await query(selector,`(()=>{
+      if(!el||!el.isConnected||el.matches(':disabled,[aria-disabled="true"]')||el.closest('[inert],dialog:not([open])'))return null;
+      const css=getComputedStyle(el),r=el.getBoundingClientRect();
+      if(css.visibility!=='visible'||Number(css.opacity)===0||r.width<=0||r.height<=0)return null;
+      if(el.checkVisibility&&!el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return null;
+      const x=r.left+r.width/2,y=r.top+r.height/2;
+      if(x<0||x>=innerWidth||y<0||y>=innerHeight)return null;
+      const target=document.elementFromPoint(x,y);
+      if(!target||(target!==el&&!el.contains(target)))return null;
+      return {x,y,left:r.left,top:r.top,width:r.width,height:r.height};
+    })()`);
+    if(!rect){previous=null;stable=0;return false;}
+    const unchanged=previous&&['left','top','width','height'].every(key=>Math.abs(rect[key]-previous[key])<0.5);
+    if(unchanged)stable++;
+    else{stable=0;await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:rect.x,y:rect.y});}
+    previous=rect;
+    return stable>=2?{x:rect.x,y:rect.y}:false;
+  },`stable click target: ${selector}`);
+  await command('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});
+  await command('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
+  await pause(30);
+}
 async function fill(selector,value){if(selector.startsWith('[name='))selector='[data-finance-form] '+selector;await waitFor(selector);await query(selector,`(()=>{el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);}
 async function interactive(){await until(()=>evaluate('document.readyState==="complete"&&!!document.querySelector("[data-page][aria-current=page]")'),'interactive application');}
 async function navigate(hash='jornada'){await command('Page.navigate',{url:`${base}/#${hash}`});await interactive();await waitFor(hash==='financeiro'?'[data-finance-action="add"]':'#start-journey');}
@@ -32,7 +58,26 @@ async function mastered(){return evaluate('JSON.parse(localStorage.getItem("flor
 async function ledger(){return evaluate('JSON.parse(localStorage.getItem("trilha-financeira-ledger-v1")||"[]")');}
 async function answer(question,choice=question.answer){await until(()=>query('#lesson-title',`el?.textContent===${JSON.stringify(question.prompt)}`),question.id);await click(`[data-option="${choice}"]`);await click('#check-answer');}
 async function completeLevel(level){for(const question of level.questions){await answer(question);await click('#check-answer');}await waitFor('#next-level');}
-async function addEntry({type='expense',description,amount,category}){await click('[data-finance-action="add"]');await click(`[data-finance-form-type="${type}"]`);await fill('[name="description"]',description);await fill('[name="amount"]',amount);if(category)await fill('[name="category"]',category);await click('[data-finance-form] button[type="submit"]');try{await until(()=>query('[data-finance-dialog]','!el.open'),'form close');}catch(error){report.formFailure=await evaluate(`(()=>{const form=document.querySelector('[data-finance-form]');return {data:[...new FormData(form)],errors:form.innerText,invalid:[...form.elements].filter(el=>el.validity&&!el.validity.valid).map(el=>({name:el.name,value:el.value,error:el.validationMessage}))}})()`);throw error;}}
+async function addEntry({type='expense',description,amount,category}){
+  const before=await ledger(),existingIds=new Set(before.map(entry=>entry.id));
+  try{
+    await click('[data-finance-action="add"]');
+    await until(()=>query('[data-finance-dialog]','el?.open&&!!el.querySelector("[data-finance-form]")'),'entry dialog opens');
+    await click(`[data-finance-form-type="${type}"]`);
+    await until(()=>query('[data-finance-form] input[name="type"]',`el?.value===${JSON.stringify(type)}`),'entry type selected');
+    await fill('[name="description"]',description);await fill('[name="amount"]',amount);
+    if(category)await fill('[name="category"]',category);
+    await click('[data-finance-form] button[type="submit"]');
+    await until(()=>query('[data-finance-dialog]','!el.open'),'form close');
+    await until(async()=>{
+      const saved=await ledger();
+      return saved.length===before.length+1&&saved.some(entry=>!existingIds.has(entry.id)&&entry.type===type&&entry.description===description.trim());
+    },`persisted ${type} entry: ${description}`);
+  }catch(error){
+    report.formFailure=await evaluate(`(()=>{const form=document.querySelector('[data-finance-form]');return {dialogOpen:!!document.querySelector('[data-finance-dialog]')?.open,data:form?[...new FormData(form)]:null,errors:form?.innerText,invalid:form?[...form.elements].filter(el=>el.validity&&!el.validity.valid).map(el=>({name:el.name,value:el.value,error:el.validationMessage})):[],ledger:JSON.parse(localStorage.getItem('trilha-financeira-ledger-v1')||'[]')}})()`);
+    throw error;
+  }
+}
 async function upload(file){const target=await command('Runtime.evaluate',{expression:'document.querySelector("[data-finance-file]")'});await command('DOM.setFileInputFiles',{objectId:target.result.objectId,files:[file]});}
 
 try{
@@ -71,7 +116,7 @@ try{
   assert(await evaluate('document.title.startsWith("Finova")&&document.querySelector(".brand").textContent.includes("Finova")'),'Finova name is applied');
   assert(await query('.avatar','!el'),'Decorative profile is removed');
   assert(await query('[data-locked-level="1"]','el.tagName==="SPAN"')&&await query('[data-level="1"]','!el'),'Locked level is a clear notice, without an inactive button');
-  await click('#journey-help');
+  await click('#help-button');
   assert(await query('#help-dialog','el.open&&el.textContent.includes("Finova")'),'How it works opens current help');
   await click('#close-help');
   assert(await query('#help-dialog','!el.open'),'Help closes');
@@ -137,8 +182,16 @@ try{
   await addEntry({type:'income',description:'Renda para planejar QA',amount:'2000,00',category:'Salário líquido'});
   await addEntry({description:'Essenciais para planejar QA',amount:'600,00',category:'Supermercado'});
   await addEntry({description:'Aporte para planejar QA',amount:'200,00',category:'Investimentos'});
+  await fill('[data-plan-input="income"]','abc');await fill('[data-plan-input="essentials"]','abc');
+  assert(await query('[data-plan-input="income"]','el.getAttribute("aria-invalid")==="true"')&&await query('[data-plan-input="essentials"]','el.getAttribute("aria-invalid")==="true"'),'Planner marks both invalid month inputs');
   await click('[data-plan-month]');
   assert(await query('[data-plan-input="income"]','el.value==="2000,00"')&&await query('[data-plan-input="essentials"]','el.value==="600,00"'),'Planner imports month values and excludes investment contributions from essential costs');
+  assert(await query('[data-plan-input="income"]','el.getAttribute("aria-invalid")!=="true"')&&await query('[data-plan-input="essentials"]','el.getAttribute("aria-invalid")!=="true"')&&await query('[data-plan-error]','el.textContent.trim()===""'),'Planner month import clears replaced fields and their error');
+  await fill('[data-plan-input="saved"]','abc');await fill('[data-plan-input="income"]','abc');await fill('[data-plan-input="essentials"]','abc');
+  await click('[data-plan-month]');
+  assert(await query('[data-plan-input="income"]','el.getAttribute("aria-invalid")!=="true"')&&await query('[data-plan-input="essentials"]','el.getAttribute("aria-invalid")!=="true"')&&await query('[data-plan-input="saved"]','el.getAttribute("aria-invalid")==="true"')&&await query('[data-plan-error]','el.textContent.trim()!==""'),'Planner month import preserves the invalid reserve field and its error');
+  await fill('[data-plan-input="saved"]','1000,00');
+  assert(await query('[data-plan-input="saved"]','el.getAttribute("aria-invalid")!=="true"')&&await query('[data-plan-error]','el.textContent.trim()===""'),'Planner clears the remaining error after correcting the reserve field');
   await click('[data-page="investir"]');await waitFor('[data-invest-step="0"]');
   assert(await query('h1','el.textContent.includes("Aprender a investir")'),'Dedicated investment tab opens');
   await screenshot('desktop-investir-base.png');await overflow('desktop investment basics');

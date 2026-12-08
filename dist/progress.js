@@ -1,6 +1,6 @@
 export const STORAGE_KEY = 'flora-learning-v1';
 export const emptyProgress = () => ({mastered:[],practiceDays:[]});
-export function localDay(date=new Date()) {
+function localDay(date=new Date()) {
  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 }
 function validDay(value) {

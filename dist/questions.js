@@ -4,9 +4,7 @@ export const levels = [
     id: 1,
     title: 'Primeiros passos',
     subtitle: 'Conheça o seu dinheiro',
-    description: 'Entenda o que entra, o que sai e o que merece prioridade no seu dia a dia.',
     icon: 'bolt',
-    color: '#2F9D78',
     reading: {
       label: 'Banco Central · O que é um orçamento pessoal?',
       url: 'https://www.bcb.gov.br/meubc/faqs/p/o-que-e-um-orcamento-pessoal'
@@ -53,9 +51,7 @@ export const levels = [
     id: 2,
     title: 'Dinheiro em equilíbrio',
     subtitle: 'Pequenas escolhas, grandes planos',
-    description: 'Organize gastos, transforme desejos em metas e se prepare para as contas futuras.',
     icon: 'wallet',
-    color: '#5271D9',
     reading: {
       label: 'Banco Central · Caderno de Educação Financeira',
       url: 'https://www.bcb.gov.br/pre/pef/port/caderno_cidadania_financeira.pdf'
@@ -102,9 +98,7 @@ export const levels = [
     id: 3,
     title: 'Fora do vermelho',
     subtitle: 'Crédito com consciência',
-    description: 'Descubra como juros e parcelas afetam o orçamento e como comparar custos.',
     icon: 'shield',
-    color: '#DB9250',
     reading: {
       label: 'Banco Central · Cuidados ao contratar crédito',
       url: 'https://www.bcb.gov.br/meubc/faqs/p/cuidados-na-hora-de-contratar-uma-operacao-de-credito'
@@ -151,9 +145,7 @@ export const levels = [
     id: 4,
     title: 'Futuro em construção',
     subtitle: 'Mais preparo, mais tranquilidade',
-    description: 'Aprenda sobre reserva de emergência, acesso ao dinheiro e cuidado com riscos.',
     icon: 'flag',
-    color: '#9470CE',
     reading: {
       label: 'CVM · Reserva para emergências',
       url: 'https://www.gov.br/investidor/pt-br/investir/antes-de-investir/defina-seus-objetivos/emergencias-e-aposentadoria'

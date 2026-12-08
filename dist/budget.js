@@ -18,23 +18,29 @@ export function mountBudget(container,{getMonthData,toast=()=>{}}={}){
   container.querySelector('[data-plan-results]').innerHTML=`<div class="plan-notice ${p.deficit||p.goalShortfall?'attention':''}">${icon(p.deficit||p.goalShortfall?'bulb':'check')}<p>${message}</p></div><div class="plan-allocation"><div><span>Guardar neste cenário</span><strong data-plan-saving>${brl(p.saving)}</strong><small>Meta escolhida: ${p.percent}% da renda</small></div><div><span>Outros gastos até</span><strong data-plan-spending>${brl(p.spending)}</strong><small>Depois das despesas obrigatórias e do aporte</small></div></div><div class="plan-reserve-goal"><div><span>Meta da reserva · ${p.months} meses</span><strong data-plan-target>${brl(p.target)}</strong></div><div class="progress-track" role="progressbar" aria-label="Reserva de emergência formada" aria-valuenow="${Math.round(p.progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p.progress}%"></span></div><p>${brl(p.saved)} já guardados <span>Faltam ${brl(p.remaining)}</span></p><small>${duration}</small>${p.target&&p.remaining&&p.saving?`<p class="plan-reserve-priority">Nesta simulação, até ${brl(p.reserveContribution)} do aporte deste mês vai para completar a reserva.</p>`:''}</div>`;
  };
  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{toast('O plano funciona nesta sessão. Seu navegador não permitiu salvá-lo.');}};
- const handleInput=event=>{
+ const updateError=()=>{container.querySelector('[data-plan-error]').textContent=container.querySelector('[data-plan-input][aria-invalid="true"]')?'Use um valor válido, como 1500,00.':'';};
+ const handleField=event=>{
+  if(!event.target.matches(event.type==='change'?'select[data-plan-input]':'input[data-plan-input]'))return;
   const key=event.target.dataset.planInput;if(!key)return;
   const value=['percent','months'].includes(key)?Number(event.target.value):moneyInput(event.target.value);
   const invalid=!Number.isFinite(value)||value<0||value>999999999;
   event.target.setAttribute('aria-invalid',String(invalid));
-  container.querySelector('[data-plan-error]').textContent=invalid?'Use um valor válido, como 1500,00.':'';
+  updateError();
   if(invalid)return;
   state[key]=value;persist();render();
  };
- container.addEventListener('input',handleInput);
- container.querySelector('[data-plan-input="months"]').addEventListener('change',handleInput);
+ container.addEventListener('input',handleField);
+ container.addEventListener('change',handleField);
  container.querySelector('[data-plan-month]').onclick=()=>{
   const data=getMonthData?.();if(data?.demo){toast('Volte aos seus dados para usar os números reais do mês.');return;}if(!data||!data.income&&!data.essentials){toast('Adicione receitas e despesas do mês para usar os seus números.');return;}
   state.income=data.income;state.essentials=data.essentials;
-  for(const key of ['income','essentials'])container.querySelector(`[data-plan-input="${key}"]`).value=Number(state[key]).toFixed(2).replace('.',',');
+  for(const key of ['income','essentials']){
+   const input=container.querySelector(`[data-plan-input="${key}"]`);
+   input.value=Number(state[key]).toFixed(2).replace('.',',');input.removeAttribute('aria-invalid');
+  }
+  updateError();
   persist();render();toast('Valores do mês carregados. Revise suas despesas obrigatórias.');
  };
  render();
- return {destroy(){container.removeEventListener('input',handleInput);container.innerHTML='';}};
+ return {destroy(){container.removeEventListener('input',handleField);container.removeEventListener('change',handleField);container.innerHTML='';}};
 }

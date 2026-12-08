@@ -1,0 +1,28 @@
+/* Pergunta, retorno e próxima ação permanecem no mesmo cartão. */
+.trail-question-counter{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:13px;font-size:10px;letter-spacing:1px;color:var(--ui-muted)}
+.trail-question-counter>strong{font-size:11px;letter-spacing:0;font-weight:600;white-space:nowrap}
+.trail-lesson-inline .trail-activity-card>h2{font-size:22px;line-height:1.5;margin:20px 0}
+.trail-lesson-inline .trail-options button:disabled{opacity:1;cursor:default}
+html[data-theme] .trail-options button.trail-option-correct{background:var(--ui-success-soft);color:var(--ui-success-text);border-color:var(--ui-success-text)}
+html[data-theme] .trail-options button.trail-option-retry{border-color:var(--ui-danger);background:var(--ui-surface)}
+.trail-options button>.icon{margin-left:auto;flex-shrink:0}
+.trail-inline-feedback{margin-top:20px;padding:18px;border:1px solid var(--ui-border);border-radius:13px;background:var(--ui-raised);animation:trail-inline-appear .2s ease-out both}
+.trail-inline-feedback{scroll-margin-bottom:calc(var(--bottom-navigation-height) + env(safe-area-inset-bottom) + 12px)}
+.trail-inline-feedback.is-correct{background:var(--ui-success-soft);border-color:var(--ui-success-text)}
+.trail-inline-feedback.is-retry{background:var(--ui-action-soft);border-color:var(--ui-action-text)}
+.trail-inline-message{display:flex;align-items:flex-start;gap:13px}
+.trail-inline-message>img{display:block;width:48px;height:auto;border-radius:10px;flex-shrink:0}
+.trail-inline-message>div{min-width:0}
+.trail-inline-message h3{font-size:16px;line-height:1.5;letter-spacing:-.2px;color:var(--ui-ink);margin:0 0 7px}
+.trail-inline-message h3>.icon{width:18px;height:18px;vertical-align:middle}
+.is-correct .trail-inline-message h3{color:var(--ui-success-text)}
+.is-retry .trail-inline-message h3{color:var(--ui-action-text)}
+.trail-activity-card .trail-inline-message p{font-size:13px;line-height:1.8;margin:0;color:var(--ui-ink)}
+.trail-inline-feedback>.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin-top:17px}
+.trail-inline-reward{display:flex;align-items:center;gap:7px 14px;flex-wrap:wrap;border-top:1px solid var(--ui-border);padding-top:12px;margin-top:14px;font-size:12px;line-height:1.8;color:var(--ui-ink)}
+.trail-inline-reward>strong{color:var(--ui-success-text)}
+.trail-inline-reward>span:last-child[aria-label]{margin-left:auto;color:var(--ui-success-text);letter-spacing:2px}
+.trail-chest-inline>.icon{color:var(--ui-action-text);width:42px;height:42px}
+@keyframes trail-inline-appear{from{opacity:.6}to{opacity:1}}
+@media(max-width:520px){.trail-lesson-inline .trail-activity-card>h2{font-size:19px}.trail-inline-feedback{padding:14px}.trail-inline-message{gap:10px}.trail-inline-message>img{width:38px}.trail-inline-message h3{font-size:14px}.trail-activity-card .trail-inline-message p{font-size:12px}.trail-question-counter{font-size:9px;letter-spacing:.5px}.trail-question-counter>strong{font-size:10px}.trail-inline-reward{font-size:11px}.trail-lesson-inline .trail-options button{padding:13px;font-size:13px;gap:10px}}
+@media(prefers-reduced-motion:reduce){.trail-inline-feedback{animation:none}}

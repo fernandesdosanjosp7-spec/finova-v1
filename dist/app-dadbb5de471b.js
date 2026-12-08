@@ -23,17 +23,11 @@ const paths = {
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',
  book:'<path d="M12 5C8 2 5 3 2 4v15c3-1 6-2 10 1 4-3 7-2 10-1V4c-3-1-6-2-10 1Zm0 0v15"/>',
  chart:'<path d="M4 3v17h17M8 15l4-5 4 3 5-8"/>',
- plus:'<path d="M12 5v14M5 12h14"/>',
  close:'<path d="m6 6 12 12M6 18 18 6"/>',
- star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z"/>',
  trophy:'<path d="M7 3h10v7a5 5 0 0 1-10 0V3Zm0 2H3v3a5 5 0 0 0 5 5m9-8h4v3a5 5 0 0 1-5 5m-4 2v6m-5 0h10"/>',
  bulb:'<path d="M9 18h6m-6 3h6M8 14a6 6 0 1 1 8 0l-1 2H9l-1-2Z"/>',
  repeat:'<path d="m17 1 4 4-4 4M3 11V8a3 3 0 0 1 3-3h15M7 23l-4-4 4-4m14-2v3a3 3 0 0 1-3 3H3"/>',
  coins:'<ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v4c0 2 3 3 6 3m-6-3v4c0 2 3 3 6 3m0-8v10c0 2 3 3 6 3s6-1 6-3V9"/><ellipse cx="15" cy="9" rx="6" ry="3"/>',
- download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
- upload:'<path d="M12 16V3M7 8l5-5 5 5M4 16v5h16v-5"/>',
- edit:'<path d="m14 5 5 5M3 21l5-1L21 7a3.5 3.5 0 0 0-5-5L3 15v6Z"/>',
- trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>'
 };
 function icon(name,className='') {return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]||paths.seed}</svg>`;}
 
@@ -47,9 +41,7 @@ const levels = [
     id: 1,
     title: 'Primeiros passos',
     subtitle: 'Conheça o seu dinheiro',
-    description: 'Entenda o que entra, o que sai e o que merece prioridade no seu dia a dia.',
     icon: 'bolt',
-    color: '#2F9D78',
     reading: {
       label: 'Banco Central · O que é um orçamento pessoal?',
       url: 'https://www.bcb.gov.br/meubc/faqs/p/o-que-e-um-orcamento-pessoal'
@@ -96,9 +88,7 @@ const levels = [
     id: 2,
     title: 'Dinheiro em equilíbrio',
     subtitle: 'Pequenas escolhas, grandes planos',
-    description: 'Organize gastos, transforme desejos em metas e se prepare para as contas futuras.',
     icon: 'wallet',
-    color: '#5271D9',
     reading: {
       label: 'Banco Central · Caderno de Educação Financeira',
       url: 'https://www.bcb.gov.br/pre/pef/port/caderno_cidadania_financeira.pdf'
@@ -145,9 +135,7 @@ const levels = [
     id: 3,
     title: 'Fora do vermelho',
     subtitle: 'Crédito com consciência',
-    description: 'Descubra como juros e parcelas afetam o orçamento e como comparar custos.',
     icon: 'shield',
-    color: '#DB9250',
     reading: {
       label: 'Banco Central · Cuidados ao contratar crédito',
       url: 'https://www.bcb.gov.br/meubc/faqs/p/cuidados-na-hora-de-contratar-uma-operacao-de-credito'
@@ -194,9 +182,7 @@ const levels = [
     id: 4,
     title: 'Futuro em construção',
     subtitle: 'Mais preparo, mais tranquilidade',
-    description: 'Aprenda sobre reserva de emergência, acesso ao dinheiro e cuidado com riscos.',
     icon: 'flag',
-    color: '#9470CE',
     reading: {
       label: 'CVM · Reserva para emergências',
       url: 'https://www.gov.br/investidor/pt-br/investir/antes-de-investir/defina-seus-objetivos/emergencias-e-aposentadoria'
@@ -300,7 +286,7 @@ function bestStreak(progress) {
  return best;
 }
 
-return {STORAGE_KEY,emptyProgress,localDay,normalizeProgress,countLevel,isUnlocked,currentLevel,recordAnswer,streak,bestStreak};
+return {STORAGE_KEY,emptyProgress,normalizeProgress,countLevel,isUnlocked,currentLevel,recordAnswer,streak,bestStreak};
 })();
 
 modules["planning"]=(function(){
@@ -363,25 +349,31 @@ function mountBudget(container,{getMonthData,toast=()=>{}}={}){
   container.querySelector('[data-plan-results]').innerHTML=`<div class="plan-notice ${p.deficit||p.goalShortfall?'attention':''}">${icon(p.deficit||p.goalShortfall?'bulb':'check')}<p>${message}</p></div><div class="plan-allocation"><div><span>Guardar neste cenário</span><strong data-plan-saving>${brl(p.saving)}</strong><small>Meta escolhida: ${p.percent}% da renda</small></div><div><span>Outros gastos até</span><strong data-plan-spending>${brl(p.spending)}</strong><small>Depois das despesas obrigatórias e do aporte</small></div></div><div class="plan-reserve-goal"><div><span>Meta da reserva · ${p.months} meses</span><strong data-plan-target>${brl(p.target)}</strong></div><div class="progress-track" role="progressbar" aria-label="Reserva de emergência formada" aria-valuenow="${Math.round(p.progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${p.progress}%"></span></div><p>${brl(p.saved)} já guardados <span>Faltam ${brl(p.remaining)}</span></p><small>${duration}</small>${p.target&&p.remaining&&p.saving?`<p class="plan-reserve-priority">Nesta simulação, até ${brl(p.reserveContribution)} do aporte deste mês vai para completar a reserva.</p>`:''}</div>`;
  };
  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{toast('O plano funciona nesta sessão. Seu navegador não permitiu salvá-lo.');}};
- const handleInput=event=>{
+ const updateError=()=>{container.querySelector('[data-plan-error]').textContent=container.querySelector('[data-plan-input][aria-invalid="true"]')?'Use um valor válido, como 1500,00.':'';};
+ const handleField=event=>{
+  if(!event.target.matches(event.type==='change'?'select[data-plan-input]':'input[data-plan-input]'))return;
   const key=event.target.dataset.planInput;if(!key)return;
   const value=['percent','months'].includes(key)?Number(event.target.value):moneyInput(event.target.value);
   const invalid=!Number.isFinite(value)||value<0||value>999999999;
   event.target.setAttribute('aria-invalid',String(invalid));
-  container.querySelector('[data-plan-error]').textContent=invalid?'Use um valor válido, como 1500,00.':'';
+  updateError();
   if(invalid)return;
   state[key]=value;persist();render();
  };
- container.addEventListener('input',handleInput);
- container.querySelector('[data-plan-input="months"]').addEventListener('change',handleInput);
+ container.addEventListener('input',handleField);
+ container.addEventListener('change',handleField);
  container.querySelector('[data-plan-month]').onclick=()=>{
   const data=getMonthData?.();if(data?.demo){toast('Volte aos seus dados para usar os números reais do mês.');return;}if(!data||!data.income&&!data.essentials){toast('Adicione receitas e despesas do mês para usar os seus números.');return;}
   state.income=data.income;state.essentials=data.essentials;
-  for(const key of ['income','essentials'])container.querySelector(`[data-plan-input="${key}"]`).value=Number(state[key]).toFixed(2).replace('.',',');
+  for(const key of ['income','essentials']){
+   const input=container.querySelector(`[data-plan-input="${key}"]`);
+   input.value=Number(state[key]).toFixed(2).replace('.',',');input.removeAttribute('aria-invalid');
+  }
+  updateError();
   persist();render();toast('Valores do mês carregados. Revise suas despesas obrigatórias.');
  };
  render();
- return {destroy(){container.removeEventListener('input',handleInput);container.innerHTML='';}};
+ return {destroy(){container.removeEventListener('input',handleField);container.removeEventListener('change',handleField);container.innerHTML='';}};
 }
 
 return {mountBudget};
@@ -728,7 +720,7 @@ function mountFinance(container, { toast } = {}) {
     return {income:totals.income,essentials:Math.max(0,Math.round((totals.essential-contributions)*100)/100)};
   }});
   update();
-  return { destroy() { destroyed = true; budgetView.destroy(); closeDialog(); container.removeEventListener("click", handleClick); container.removeEventListener("change", handleChange); container.removeEventListener("input", handleInput); container.innerHTML = ""; }, refresh: update };
+  return { destroy() { destroyed = true; budgetView.destroy(); closeDialog(); container.removeEventListener("click", handleClick); container.removeEventListener("change", handleChange); container.removeEventListener("input", handleInput); container.innerHTML = ""; } };
 }
 
 return {parseMoney,calculateTotals,parseCSV,entriesToCSV,prepareCSVImport,mountFinance};
@@ -747,14 +739,14 @@ function journeyMarkup(progress){
  return `${heading('BEM-VINDO À FINOVA','Seu futuro. Suas regras.','Aprenda a cuidar da grana, uma missão de cada vez.')}
  <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><span class="hero-tag">${icon('bolt')} SUA PRÓXIMA FASE COMEÇA AQUI</span><h2 id="hero-title">${allDone?'Missão completa.<br>Você foi além.':'Sua grana merece<br>um upgrade.'}</h2><p>${allDone?'20 desafios concluídos. Agora leve esse conhecimento para as suas escolhas do dia a dia.':'Desafios curtos, zero enrolação. Aprenda sobre dinheiro e ganhe confiança a cada acerto.'}</p><button class="primary-button" id="start-journey">${allDone?'Revisar desafios':total?'Continuar minha missão':'Bora começar'} ${icon('arrow')}</button><span class="hero-micro">${icon('clock')} 5 questões por nível</span></div><div class="hero-art">${finovaArt}</div></section>
  <section class="stats-row" aria-label="Seu progresso"><div class="stat-card"><div class="stat-symbol">${icon('flag')}</div><div><div class="stat-label">Nível atual</div><div class="stat-value">Nível ${active.id}<small>· ${allDone?'Trilha completa':active.id===1?'Primeira fase':'Em evolução'}</small></div><div class="stat-detail">${active.title}</div></div></div><div class="stat-card"><div class="stat-symbol peach">${icon('check')}</div><div><div class="stat-label">Questões resolvidas</div><div class="stat-value">${total} <small>de 20 questões</small></div><div class="stat-detail">${total===0?'Cada acerto é um novo passo':`${Math.round(total/20*100)}% da jornada concluída`}</div></div></div><div class="stat-card"><div class="stat-symbol lilac">${icon('bolt')}</div><div><div class="stat-label">Seu aprendizado vale</div><div class="stat-value">${total*10} <small>XP acumulados</small></div><div class="stat-detail">10 XP por novo acerto</div></div></div></section>
- <section aria-labelledby="journey-title"><div class="section-heading"><div><h2 id="journey-title">Sua trilha de desafios</h2><p>Acerte 5 questões para desbloquear o próximo nível.</p></div><button class="text-button" id="journey-help">Como funciona ${icon('help')}</button></div><div class="level-grid">${levels.map((level,index)=>{
+ <section aria-labelledby="journey-title"><div class="section-heading"><div><h2 id="journey-title">Sua trilha de desafios</h2><p>Acerte 5 questões para desbloquear o próximo nível.</p></div></div><div class="level-grid">${levels.map((level,index)=>{
  const count=countLevel(progress,level),unlocked=isUnlocked(progress,levels,index),done=count===5;
  return `<article class="level-card ${done?'completed':unlocked?'available':'locked'}"><div class="level-top"><div class="level-icon">${icon(level.icon)}</div><span class="level-number">0${level.id}</span></div><div class="level-status">${icon(done?'check':unlocked?'bolt':'lock')}${done?'Concluído':unlocked?'Sua missão':'Próxima fase'}</div><h3>${level.title}</h3><p>${level.subtitle}</p><div class="level-progress-label"><span>${count}/5 acertos</span>${icon(done?'check':unlocked?'bolt':'lock')}</div><div class="progress-track" role="progressbar" aria-label="${level.title}" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="5"><span style="width:${count*20}%"></span></div>${unlocked?`<button class="level-button" data-level="${index}">${done?'Revisar nível':count?'Continuar nível':'Jogar este nível'} ${icon('arrow')}</button>`:`<span class="level-lock-note" data-locked-level="${index}">${icon('lock')} Libera ao concluir o nível ${index}</span>`}</article>`;
  }).join('')}</div></section>
  <div class="bottom-grid"><article class="daily-card"><div class="daily-symbol">${icon('bulb')}</div><div><div class="mini-label">DICA RÁPIDA</div><h3>Sua grana também tem uma história.</h3><p>Anote um gasto de hoje. Entender para onde o dinheiro vai é o começo de um bom plano.</p></div></article><article class="finance-cta">${icon('wallet')}<div><h3>Aprendeu? Agora coloca em prática.</h3><p>Entradas, saídas e saldo. Tudo no seu radar.</p><a href="#financeiro" class="text-button">Organizar minha grana ${icon('arrow')}</a></div></article></div>`;
 }
 
-return {journeyMarkup};
+return {heading,journeyMarkup};
 })();
 
 modules["invest-content"]=(function(){
@@ -781,9 +773,9 @@ const investmentProducts=[
  {id:'fii',name:'Fundos imobiliários',group:'variable',icon:'book',summary:'Cotas de um fundo voltado a ativos do setor imobiliário.',risk:'Cotas e distribuições podem cair',liquidity:'Nos fundos listados, depende da venda na bolsa',protection:'Sem FGC',detail:'FIIs não equivalem a aluguel garantido. Vacância, inadimplência e condições de mercado podem afetar os resultados; vender cotas depende de negociação.',source:'fii'}
 ];
 const investmentLessons=[
- {title:'Comece pela base',short:'A base',icon:'shield',question:'Sua reserva pode ser necessária amanhã. O que deve vir primeiro?',options:['Buscar a maior promessa de retorno.','Priorizar baixo risco e acesso rápido, sem carência.','Colocar tudo em ações de uma só empresa.'],answer:1,explanation:'A reserva serve para imprevistos. Ela pede acesso ao dinheiro e pouca exposição a perdas, não uma aposta no maior retorno.',source:'reserve'},
- {title:'Conheça as opções',short:'As opções',icon:'book',question:'Dois CDBs rendem de forma parecida. Um só permite resgate em dois anos. Qual é a lição?',options:['Todo CDB serve para uma emergência.','O maior prazo elimina o risco do banco.','É preciso conferir liquidez e carência, além da remuneração.'],answer:2,explanation:'O nome do produto não conta a história inteira. As condições da emissão dizem quando o dinheiro volta e quais riscos você assume.',source:'banks'},
- {title:'Simule e pratique',short:'Na prática',icon:'chart',question:'Uma simulação usa rendimento positivo e constante. O que ela garante?',options:['Nada sobre o retorno real: o resultado depende das hipóteses.','Que o investimento nunca vai cair.','Que todos os produtos terão o mesmo resultado.'],answer:0,explanation:'A conta ajuda a enxergar tempo e aportes. Na vida real, retornos variam; custos, impostos, inflação e perdas podem mudar o resultado.',source:'basics'}
+ {short:'A base',icon:'shield',question:'Sua reserva pode ser necessária amanhã. O que deve vir primeiro?',options:['Buscar a maior promessa de retorno.','Priorizar baixo risco e acesso rápido, sem carência.','Colocar tudo em ações de uma só empresa.'],answer:1,explanation:'A reserva serve para imprevistos. Ela pede acesso ao dinheiro e pouca exposição a perdas, não uma aposta no maior retorno.',source:'reserve'},
+ {short:'As opções',icon:'book',question:'Dois CDBs rendem de forma parecida. Um só permite resgate em dois anos. Qual é a lição?',options:['Todo CDB serve para uma emergência.','O maior prazo elimina o risco do banco.','É preciso conferir liquidez e carência, além da remuneração.'],answer:2,explanation:'O nome do produto não conta a história inteira. As condições da emissão dizem quando o dinheiro volta e quais riscos você assume.',source:'banks'},
+ {short:'Na prática',icon:'chart',question:'Uma simulação usa rendimento positivo e constante. O que ela garante?',options:['Nada sobre o retorno real: o resultado depende das hipóteses.','Que o investimento nunca vai cair.','Que todos os produtos terão o mesmo resultado.'],answer:0,explanation:'A conta ajuda a enxergar tempo e aportes. Na vida real, retornos variam; custos, impostos, inflação e perdas podem mudar o resultado.',source:'basics'}
 ];
 
 return {investmentSources,investmentProducts,investmentLessons};
@@ -826,7 +818,7 @@ function mountInvestments(container,{toast=()=>{}}={}){
   return `<section class="invest-check" aria-labelledby="invest-check-title"><div class="eyebrow">DECISÃO RÁPIDA · ${state.step+1}/3</div><h3 id="invest-check-title">${lesson.question}</h3><div class="invest-check-options">${lesson.options.map((text,i)=>`<button data-invest-answer="${i}" class="${answered&&i===choice?(correct?'correct':'incorrect'):''}" aria-pressed="${choice===i}"><span>${String.fromCharCode(65+i)}</span>${text}</button>`).join('')}</div><div data-invest-feedback aria-live="polite">${answered?`<p class="invest-feedback ${correct?'':'wrong'}">${icon(correct?'check':'bulb')}<span><strong>${correct?'Boa! Etapa praticada.':'Vale pensar de novo.'}</strong> ${correct?lesson.explanation:'Volte ao resumo e tente outra alternativa.'}</span></p>`:''}</div><div class="invest-check-bottom">${source(lesson.source,'Consultar a CVM')} ${state.step<2?`<button class="primary-button" data-invest-action="next">Próximo passo ${icon('arrow')}</button>`:'<a class="primary-button" href="#financeiro">Levar para meu planejamento '+icon('arrow')+'</a>'}</div></section>`;
  };
  const render=()=>{
-  const lesson=investmentLessons[state.step];let body='';
+  let body='';
   if(state.step===0)body=`<div class="learn-section-heading"><div class="eyebrow">PASSO 01 · A BASE VEM PRIMEIRO</div><h2>Não precisa começar sabendo tudo.</h2><p>Antes de escolher uma aplicação, responda a três perguntas.</p></div><div class="invest-basics"><article><span>${icon('flag')}</span><h3>Para quê?</h3><p>Dê um nome e um prazo ao objetivo. Uma emergência e a aposentadoria pedem decisões diferentes.</p></article><article><span>${icon('clock')}</span><h3>Quando vou precisar?</h3><p>Liquidez é a facilidade de transformar a aplicação em dinheiro disponível. Confira prazos de resgate e carência.</p></article><article><span>${icon('shield')}</span><h3>Que risco existe?</h3><p>Renda fixa também tem riscos. Entenda o emissor, as oscilações e as condições antes de aplicar.</p></article></div><div class="invest-first-plan"><div>${icon('wallet')}<h3>Comece com o seu orçamento.</h3><p>Organize as contas, avalie dívidas de juros altos e construa sua reserva. Dinheiro para emergências pede baixo risco e liquidez.</p></div><a class="secondary-button" href="#financeiro">Calcular quanto guardar ${icon('arrow')}</a></div><div class="invest-vocabulary"><strong>Tradução rápida</strong><span><b>Rentabilidade</b> · quanto a aplicação ganha ou perde.</span><span><b>Diversificação</b> · distribuir riscos; ela não elimina a chance de perda.</span></div>`;
   if(state.step===1)body=`<div class="learn-section-heading"><div class="eyebrow">PASSO 02 · TIRE AS SIGLAS DO CAMINHO</div><h2>Conheça possibilidades, sem receita pronta.</h2><p>Abra os cartões e compare dois produtos. O nome sozinho não define o risco.</p></div><div class="invest-filters" role="group" aria-label="Filtrar possibilidades de investimento">${[['all','Todas as opções'],['fixed','Renda fixa'],['variable','Renda variável']].map(([id,label])=>`<button data-invest-filter="${id}" aria-pressed="${state.filter===id}">${label}</button>`).join('')}</div><div data-invest-comparison></div><div class="invest-products" data-invest-products></div><p class="invest-inline-note">FGC tem limites e condições; cobertura não significa resgate imediato. ${source('fgc','Entenda a garantia')}</p>`;
   if(state.step===2){const s=state.simulation;body=`<div class="learn-section-heading"><div class="eyebrow">PASSO 03 · MEXA NOS NÚMEROS</div><h2>O tempo e os aportes fazem diferença.</h2><p>Troque os valores e veja uma hipótese de evolução. Experimente também uma taxa negativa.</p></div><div class="invest-simulator"><div class="sim-inputs"><label>Valor inicial (R$)<input data-sim-input="initial" inputmode="decimal" value="${s.initial}" maxlength="14"></label><label>Aporte ao final de cada mês (R$)<input data-sim-input="monthly" inputmode="decimal" value="${s.monthly}" maxlength="14"></label><label>Por quantos meses?<input data-sim-input="months" type="number" min="1" max="360" value="${s.months}"></label><label>Taxa hipotética ao ano (%)<input data-sim-input="annual" type="number" min="-30" max="30" step="0.1" value="${s.annual}"></label><p class="plan-hint">A taxa de ${s.annual}% é só um exemplo, sem vínculo com um produto. Você pode alterá-la.</p><p class="plan-error" data-sim-error role="alert"></p></div><div class="sim-output" data-invest-simulation aria-live="polite"></div></div><p class="invest-inline-note">Simulação com taxa anual efetiva convertida para mensal e aportes no fim do mês. Valores nominais, sem impostos, taxas ou inflação. Não representa promessa de rendimento.</p>`;}
@@ -866,7 +858,7 @@ return {mountInvestments};
 })();
 
 modules["app"]=(function(){
-const {journeyMarkup}=modules["journey"];
+const {journeyMarkup,heading}=modules["journey"];
 const {levels}=modules["questions"];
 const {icon}=modules["icons"];
 const {mountFinance}=modules["finance"];
@@ -891,12 +883,10 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.datase
 
 
 function updateHeader(){const days=streak(progress);document.querySelector('#header-streak').innerHTML=`${icon('fire')} ${days} ${days===1?'dia':'dias'}`;document.querySelector('#header-xp').innerHTML=`${icon('bolt')} ${progress.mastered.length*10} XP`;}
-function heading(eyebrow,title,description){return `<div class="page-heading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${description}</p></div><span class="date-chip">${icon('sun')} No seu tempo, no seu ritmo</span></div>`;}
 function renderJourney(){
  const allDone=progress.mastered.length===20,active=currentLevel(progress,levels);
  main.innerHTML=journeyMarkup(progress);
  document.querySelector('#start-journey').onclick=()=>startLevel(allDone?0:levels.indexOf(active));
- document.querySelector('#journey-help').onclick=openHelp;
  main.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>startLevel(Number(b.dataset.level)));
 }
 function renderAchievements(){
@@ -904,7 +894,7 @@ function renderAchievements(){
  const unlocked=badges.filter(b=>b.earned).length;
  main.innerHTML=`${heading('RESPEITA A EVOLUÇÃO','Cada conquista é sua.','Desafios vencidos, conhecimento que fica. Dá uma olhada no seu progresso.')}<section class="achievements-intro">${icon('trophy')}<div><h2>${unlocked} de ${badges.length} conquistas desbloqueadas</h2><p>${unlocked?'Você está mandando bem. Continue jogando para desbloquear as próximas conquistas.':'Seu primeiro XP está a uma questão de distância. Bora buscar?'} <a href="#jornada" class="text-button">Voltar para a jornada ${icon('arrow')}</a></p></div></section><section class="badges-grid" aria-label="Suas conquistas">${badges.map(b=>`<article class="badge-card ${b.earned?'earned':''}"><div class="badge-emblem">${icon(b.icon)}</div><h3>${b.title}</h3><p>${b.description}</p><span class="badge-status">${icon(b.earned?'check':'lock')}${b.earned?'Desbloqueada':'Em progresso'}</span></article>`).join('')}</section>`;
 }
-function render(){financeView?.destroy();financeView=null;const page=['financeiro','conquistas','investir'].includes(location.hash.slice(1))?location.hash.slice(1):'jornada';document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===page);if(el.dataset.page===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});updateHeader();if(page==='financeiro'||page==='investir'){main.innerHTML=page==='investir'?heading('CONHECIMENTO QUE RENDE','Aprender a investir.','Entenda as possibilidades, teste suas escolhas e avance no seu ritmo.'):'';const content=document.createElement('div');main.append(content);financeView=page==='investir'?mountInvestments(content,{toast}):mountFinance(content,{icon,toast});}else if(page==='conquistas')renderAchievements();else renderJourney();}
+function render(){financeView?.destroy();financeView=null;const page=['financeiro','conquistas','investir'].includes(location.hash.slice(1))?location.hash.slice(1):'jornada';document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===page);if(el.dataset.page===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});updateHeader();if(page==='financeiro'||page==='investir'){main.innerHTML=page==='investir'?heading('CONHECIMENTO QUE RENDE','Aprender a investir.','Entenda as possibilidades, teste suas escolhas e avance no seu ritmo.'):'';const content=document.createElement('div');main.append(content);financeView=page==='investir'?mountInvestments(content,{toast}):mountFinance(content,{toast});}else if(page==='conquistas')renderAchievements();else renderJourney();}
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
 
 function openHelp(){const dialog=document.querySelector('#help-dialog');dialog.innerHTML=`<div class="dialog-title-row"><h2 id="help-title">Bora entender o jogo?</h2><button class="icon-button" id="close-help" aria-label="Fechar ajuda">${icon('close')}</button></div><p class="help-intro">Na Finova, aprender e cuidar da grana andam juntos.</p><ol class="help-steps"><li><span><strong>Aprenda com 20 questões.</strong><br>São quatro níveis com situações do dia a dia.</span></li><li><span><strong>Acerte cinco e avance.</strong><br>Cada questão diferente vale 10 XP. Errou? Leia a explicação e tente outra vez.</span></li><li><span><strong>Pratique na sua planilha.</strong><br>Registre receitas e despesas na aba Meu dinheiro, organizada a partir do modelo enviado.</span></li></ol><p class="help-footnote">Seu progresso e seus lançamentos ficam neste navegador. Exporte seus registros financeiros em CSV para guardar uma cópia.</p>`;document.querySelector('#close-help').onclick=()=>dialog.close();dialog.showModal();}
@@ -924,7 +914,7 @@ function renderQuestion(){
  const s=session,q=s.queue[s.position],count=s.review?s.position:countLevel(progress,s.level);
  s.selected=null;s.checked=false;
  lesson.innerHTML=`<div class="lesson-header"><button class="lesson-back" id="close-lesson" aria-label="Pausa e volta para a jornada">${icon('close')}</button><span class="lesson-label">Nível ${s.level.id}</span><div class="lesson-progress progress-track" role="progressbar" aria-label="Questões do nível" aria-valuenow="${count}" aria-valuemin="0" aria-valuemax="5"><span style="width:${count*20}%"></span></div><span class="lesson-count">${count} de 5 ${s.review?'revisadas':'acertos'}</span></div><div class="lesson-body"><div class="question-topic">${s.review?'REVISÃO · ':''}${s.level.title}</div><h2 id="lesson-title">${q.prompt}</h2><div class="answer-options">${q.options.map((text,i)=>`<button class="answer-option" data-option="${i}" aria-pressed="false"><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${text}</span></button>`).join('')}</div><div id="lesson-feedback" aria-live="polite"></div></div><div class="lesson-actions"><span>${s.review?'Revisar fortalece o aprendizado.':'Um acerto. Mais perto do próximo nível.'}</span><button class="primary-button" id="check-answer" disabled>Verificar resposta ${icon('check')}</button></div>`;
- document.querySelector('#close-lesson').onclick=()=>{lesson.close();render();};
+ document.querySelector('#close-lesson').onclick=()=>lesson.close();
  lesson.querySelectorAll('[data-option]').forEach(button=>button.onclick=()=>{if(s.checked)return;s.selected=Number(button.dataset.option);lesson.querySelectorAll('[data-option]').forEach(b=>{const selected=Number(b.dataset.option)===s.selected;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});document.querySelector('#check-answer').disabled=false;});
  document.querySelector('#check-answer').onclick=checkAnswer;
 }
@@ -944,8 +934,8 @@ function checkAnswer(){
 function renderCompletion(){
  const s=session,final=s.index===levels.length-1;
  lesson.innerHTML=`<div class="completion"><div class="completion-emblem">${icon(final?'trophy':'seed')}</div><div class="question-topic">${s.review?'REVISÃO CONCLUÍDA':'NOVO NÍVEL DESBLOQUEADO'}</div><h2 id="lesson-title">${s.review?'Tá na memória!':final?'Você zerou a trilha!':'Passou de fase!'}</h2><p>${s.review?'Revisão completa. Esse conhecimento já faz parte do seu repertório.':final?'Você concluiu as 20 questões. Agora é hora de levar esse aprendizado para a vida real.':`Você completou “${s.level.title}”. O próximo passo da sua jornada já está disponível.`}</p><div class="completion-stats"><div><strong>5/5</strong>acertos no nível</div><div><strong>+${s.earned}</strong>XP conquistados</div></div><button id="next-level" class="primary-button">${final?'Ver minhas conquistas':s.review?'Voltar para a jornada':'Ir para o próximo nível'} ${icon('arrow')}</button><button id="finish-lesson" class="secondary-button">${final?'Abrir controle financeiro':'Fazer uma pausa'}</button></div>`;
- document.querySelector('#next-level').onclick=()=>{if(!final&&!s.review){render();startLevel(s.index+1);}else{lesson.close();location.hash=final?'conquistas':'jornada';render();}};
- document.querySelector('#finish-lesson').onclick=()=>{lesson.close();if(final)location.hash='financeiro';render();};
+ document.querySelector('#next-level').onclick=()=>{if(!final&&!s.review){startLevel(s.index+1);}else{lesson.close();location.hash=final?'conquistas':'jornada';}};
+ document.querySelector('#finish-lesson').onclick=()=>{lesson.close();if(final)location.hash='financeiro';};
  document.querySelector('#next-level').focus();render();
 }
 lesson.addEventListener('close',()=>render());

@@ -1,0 +1,160 @@
+/* Superfícies simples, com as explicações disponíveis ao abrir cada opção. */
+.card{box-shadow:none}
+.home-simple{max-width:1040px;padding:14px 0 30px}
+.simple-greeting{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:32px}
+.simple-greeting h1{margin:0 0 8px;font-size:30px;line-height:1.25;letter-spacing:-.8px;overflow-wrap:anywhere}
+.simple-greeting p{margin:0;color:var(--muted);font-size:14px}
+.simple-greeting .btn{font-size:13px;min-height:44px;padding:11px 20px;flex-shrink:0}
+.simple-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.simple-entry{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:232px;padding:27px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
+.simple-entry:hover{border-color:#aac3ee;background:#fbfdff;transform:translateY(-2px)}
+.simple-entry-life{background:#f2f9f6;border-color:#d7e9df}
+.simple-entry-life:hover{background:#ecf6f0;border-color:#9fcbb6}
+.simple-entry-life.is-current{border-color:#a8d2be}
+.simple-entry-icon{display:grid;place-items:center;width:42px;height:42px;background:#edf2ff;color:var(--blue);border-radius:10px;margin-bottom:20px}
+.simple-entry-icon .icon{width:22px;height:22px}
+.simple-entry-life .simple-entry-icon{background:#e1efe7;color:#187454}
+.simple-entry h2{margin:0 0 8px;font-size:22px;line-height:1.3;letter-spacing:-.4px}
+.simple-entry p{font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 24px}
+.simple-balance{display:block;color:#245f4a;font-size:23px;line-height:1.5;font-weight:650;overflow-wrap:anywhere}
+.simple-entry-action{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:auto;color:var(--blue);font-size:13px;font-weight:600}
+.simple-entry-life .simple-entry-action{color:#187454}
+.simple-entry-action .icon{width:18px;height:18px;flex-shrink:0}
+.simple-progress-wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+.simple-progress{display:flex;align-items:flex-start;gap:42px;margin:0;min-width:0}
+.simple-progress>div{min-width:80px}
+.simple-progress dt{color:var(--muted);font-size:12px;line-height:1.6}
+.simple-progress dd{margin:4px 0 0;color:var(--ink);font-size:19px;line-height:1.4;font-weight:650}
+.simple-progress dd>span{font-size:12px;font-weight:500;color:var(--muted)}
+.simple-progress .progress-track{width:90px;height:4px;margin-top:7px;background:#e3e9f0}
+.simple-progress-wrap>.text-link{font-size:12px;line-height:1.6;flex-shrink:0;min-height:40px}
+.simple-progress-wrap>.text-link .icon{width:16px;height:16px}
+
+/* A navegação existente permanece; as ferramentas ganham espaço e foco. */
+.life-shell{--life-muted:#586e84}
+.life-shell .card,.life-shell .life-stat{box-shadow:none}
+.life-shell .life-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 22px}
+.life-shell .life-stat-grid>.life-stat{padding:19px 22px;grid-column:auto}
+.life-shell .life-stat-grid>.life-stat:last-child{background:#fff;border-color:var(--life-line);grid-column:auto}
+.life-shell .life-stat-grid>.life-stat:last-child :is(.life-stat-label,.life-stat-hint){color:var(--life-muted)}
+.life-shell .life-stat-grid>.life-stat:last-child .life-stat-number{color:var(--ink)}
+.life-shell .life-stat-grid .life-stat-number{font-size:clamp(22px,2.5vw,28px);line-height:1.3;letter-spacing:-.6px}
+.life-shell .life-stat-label,.life-shell .life-stat-hint{font-size:12px;line-height:1.6}
+.life-shell .life-stat-label{margin-bottom:7px}
+.life-shell .life-stat-hint{margin-top:5px}
+.life-shell .life-stat-hint:empty{display:none}
+.life-shell :is(.life-help,.life-note,.life-field,.life-month small,.life-character-meta p,.life-form-error,.life-option p,.life-option dl,.life-setup-bottom>p,.life-bottom-links a,.life-learning p,.life-goal p){font-size:12px;line-height:1.7}
+.life-shell :is(.btn,.text-link,.text-button,.badge){font-size:12px}
+.life-shell .btn{min-height:42px}
+.life-shell .life-layout{gap:20px}
+.life-shell .life-aside{display:flex;flex-direction:column;gap:16px}
+.life-simple .life-map-eyebrow,.life-simple .life-map-online,.life-simple .life-city-head h2>span,.life-simple .life-map-welcome{display:none}
+.life-simple .life-city-head{padding:18px 22px}
+.life-simple:has(.life-place-panel) .life-character-meta>p{display:none}
+.life-place-heading [tabindex="-1"]:focus{outline:none}
+.life-tool[data-life-tool="0"] .life-bank-balances{display:block;border:0;padding:0}
+.life-tool[data-life-tool="0"] .life-bank-balances>span:first-child{display:none}
+.life-tool[data-life-tool="0"] .life-bank-balances>span:last-child{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;font-size:12px}
+.life-tool[data-life-tool="0"] .life-bank-balances strong{display:inline;font-size:16px;margin:0}
+.life-shell .life-event-choice :is(strong,small){font-size:12px;line-height:1.7}
+.life-shell .life-character-actions .life-month{font-size:12px}
+.life-shell .life-character-actions>.btn{font-size:12px}
+.life-shell .life-toolset{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 20px;min-width:0}
+.life-shell .life-tool{border:1px solid var(--line);background:#fff;border-radius:12px;overflow:hidden;min-width:0;padding:0}
+.life-shell :is(.life-tool,.life-extra)>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;list-style:none;cursor:pointer;min-height:58px;padding:17px 20px;font-size:14px;line-height:1.5;font-weight:600;color:var(--ink)}
+.life-shell :is(.life-tool,.life-extra)>summary::-webkit-details-marker{display:none}
+.life-shell :is(.life-tool,.life-extra)>summary::after{content:'+';font-size:22px;line-height:1;font-weight:400;color:var(--blue);flex-shrink:0}
+.life-shell :is(.life-tool,.life-extra)[open]>summary::after{content:'−'}
+.life-shell .life-tool[open]>summary{border-bottom:1px solid var(--line)}
+.life-shell .life-tool>.card{border:0;border-radius:0;padding:20px;margin:0}
+.life-shell .life-tool>div{padding:20px}
+.life-shell .life-tool>div>.card{margin:0;box-shadow:none}
+.life-shell .life-tool .life-place-grid{margin:0;gap:16px}
+.life-shell .life-extra{margin:16px 0;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0}
+.life-shell .life-extra>summary{font-size:13px;min-height:52px;padding:14px 18px}
+.life-shell .life-extra>.card{border:0;border-top:1px solid var(--line);box-shadow:none;border-radius:0;margin:0;padding:20px}
+.life-shell .life-extra>.card:last-child{border-radius:0 0 12px 12px}
+.life-shell .life-extra>div{padding:18px}
+.life-shell .life-extra>.life-goal{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px;padding:18px;background:#f7fcf9}
+.life-shell .life-extra>p{padding:0 18px 18px;margin:0;font-size:13px;line-height:1.7}
+.life-shell .life-extra :is(p,li,dt,dd,small){font-size:12px;line-height:1.7}
+.life-shell .life-extra>.life-stat-detail{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.life-shell .life-extra .life-goal-values{margin-top:0}
+.life-shell .simple-progress-inline{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;font-size:13px;line-height:1.7}
+.life-shell .simple-progress-inline>span{color:var(--muted)}
+.life-shell .simple-progress-inline>a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.life-shell .simple-secondary{display:flex;justify-content:flex-end;margin-top:24px}
+.life-shell .simple-secondary>.text-link{min-height:40px}
+.life-shell .life-inline-details{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px}
+.life-shell .life-inline-details>summary{font-size:12px;color:var(--blue);cursor:pointer;line-height:1.7;padding:5px 0}
+.life-shell .life-inline-details p{font-size:12px;line-height:1.7;margin:10px 0 0}
+.life-shell .life-feedback{padding:15px 18px;margin:0 0 20px;border-radius:10px}
+.life-shell .life-feedback-top{margin-bottom:5px;gap:10px}
+.life-shell .life-feedback-top>span{font-size:14px}
+.life-shell .life-feedback-top>.icon-btn{width:36px;height:36px}
+.life-shell .life-feedback>p{margin:0;font-size:13px;line-height:1.7}
+.life-shell .life-feedback details{margin-top:10px;padding-top:10px;font-size:12px}
+.life-shell .life-feedback summary{font-size:12px;line-height:1.7;min-height:28px}
+.life-shell .life-feedback details p{font-size:12px;line-height:1.7}
+.life-shell .life-setup-form.card{max-width:960px;margin:0 auto;padding:28px;gap:24px;border:1px solid var(--line);border-radius:14px}
+.life-shell.life-onboarding{border:0;background:transparent;overflow:visible}
+.life-shell.life-onboarding .life-onboarding-intro{padding:0 0 24px;background:transparent;color:var(--ink)}
+.life-shell.life-onboarding .life-onboarding-intro::after{content:none}
+.life-shell.life-onboarding .life-onboarding-intro h1{font-size:28px;line-height:1.3;color:var(--ink);letter-spacing:-.7px;margin:0 0 8px}
+.life-shell.life-onboarding .life-onboarding-intro p{font-size:14px;line-height:1.7;color:var(--muted)}
+.life-shell .life-setup-heading h2{font-size:22px}
+.life-shell .life-setup-heading p{font-size:13px;line-height:1.7}
+.life-shell .life-setup-form :is(legend,.life-step-label){font-size:13px;letter-spacing:0;line-height:1.6}
+.life-shell .life-setup-form :is(input:not([type=radio]):not([type=checkbox]),select){font-size:14px;min-height:44px}
+.life-shell .life-setup-bottom{padding-top:20px;gap:20px}
+.life-shell .life-setup-bottom>.muted{font-size:12px;line-height:1.7}
+.life-shell .life-setup-bottom .life-submit{font-size:13px;min-height:44px}
+.life-shell .life-option dl dd{font-size:15px}
+.life-shell .life-option dl dt,.life-shell .life-avatar-option>span{font-size:12px}
+.home-simple :is(a,button):focus-visible,.life-shell :is(a,button,summary,input,select):focus-visible{outline:3px solid #527fe0;outline-offset:4px}
+.life-shell summary:hover{background:#f5f8fc}
+
+@media(max-width:900px){
+  .simple-progress{gap:26px}
+  .simple-progress-wrap{gap:20px}
+  .life-shell .life-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .home-simple{padding-top:4px}
+  .simple-greeting{align-items:flex-start;gap:16px;margin-bottom:24px}
+  .simple-greeting h1{font-size:26px}
+  .simple-greeting p{font-size:13px;max-width:190px}
+  .simple-greeting .btn{font-size:12px;padding:10px 13px;gap:6px}
+  .simple-entries{grid-template-columns:1fr;gap:14px}
+  .simple-entry{padding:22px;min-height:204px}
+  .simple-entry-icon{margin-bottom:14px}
+  .simple-entry h2{font-size:21px}
+  .simple-entry p{margin-bottom:18px;font-size:13px}
+  .simple-progress-wrap{align-items:flex-start;flex-direction:column;gap:16px;margin-top:25px;padding-top:20px}
+  .simple-progress{width:100%;justify-content:space-between;gap:16px}
+  .simple-progress>div{min-width:0}
+  .simple-progress .progress-track{width:75px}
+  .life-shell .life-stat-grid{gap:10px;margin-bottom:17px}
+  .life-shell .life-stat-grid>.life-stat{padding:16px 13px}
+  .life-shell .life-stat-grid .life-stat-number{font-size:21px}
+  .life-shell .life-stat-label{font-size:12px;gap:5px}
+  .life-shell .life-stat-hint{font-size:12px}
+  .life-shell .life-toolset{gap:10px}
+  .life-shell .life-extra>.life-stat-detail{grid-template-columns:1fr}
+  .life-shell :is(.life-tool,.life-extra)>summary{padding:15px 16px;min-height:54px;font-size:13px}
+  .life-shell .life-tool>.card,.life-shell .life-tool>div,.life-shell .life-extra>.card{padding:17px}
+  .life-shell .life-feedback{padding:13px 15px;margin-bottom:17px}
+  .life-shell .life-setup-form.card{padding:22px 18px;gap:22px}
+  .life-shell .life-setup-form :is(input:not([type=radio]):not([type=checkbox]),select){font-size:16px}
+  .life-shell .life-setup-bottom .life-submit{font-size:13px;width:100%}
+}
+@media(max-width:355px){
+  .simple-greeting{flex-direction:column;gap:16px}
+  .simple-greeting p{max-width:none}
+  .simple-greeting .btn{align-self:flex-start}
+  .life-shell .life-stat-grid .life-stat-number{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  .simple-entry{transition:none}
+  .simple-entry:hover{transform:none}
+}

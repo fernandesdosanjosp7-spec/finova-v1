@@ -1,0 +1,114 @@
+/* Cores por função. Mudar de tema altera os tons, mantendo os significados. */
+:root{
+ --ui-page:#eaf1ef;--ui-surface:#f6f8f7;--ui-raised:#eef3f2;--ui-border:#c5d2d1;
+ --ui-ink:#203943;--ui-muted:#526773;
+ --ui-action:#245b85;--ui-action-hover:#1b486c;--ui-action-text:#245b85;--ui-action-soft:#dfeaf3;--ui-action-edge:#174565;
+ --ui-success:#177452;--ui-success-text:#177452;--ui-success-soft:#e1eee6;--ui-success-edge:#10533a;
+ --ui-expense:#9b5216;--ui-expense-text:#9b5216;--ui-expense-soft:#f5e9db;--ui-expense-edge:#743d10;
+ --ui-danger:#b1363a;--ui-danger-soft:#f6e5e5;
+ --ui-locked:#d6dfdf;--ui-locked-text:#5e727b;--ui-locked-edge:#adbdc1;--ui-focus:#1669a3;
+ --paper:var(--ui-page);--ink:var(--ui-ink);--muted:var(--ui-muted);--line:var(--ui-border);--blue:var(--ui-action-text);--blue-dark:var(--ui-action-hover);--green:var(--ui-success-text)
+}
+html[data-theme=dark]{
+ --ui-page:#12222c;--ui-surface:#1b303c;--ui-raised:#243c48;--ui-border:#3d5561;
+ --ui-ink:#e2eef1;--ui-muted:#b8c9cf;
+ --ui-action:#306c99;--ui-action-hover:#285c84;--ui-action-text:#a5d2f4;--ui-action-soft:#24465f;--ui-action-edge:#1a415c;
+ --ui-success:#23734f;--ui-success-text:#8ce2b7;--ui-success-soft:#203e33;--ui-success-edge:#164b34;
+ --ui-expense:#9b5216;--ui-expense-text:#ffc58d;--ui-expense-soft:#463626;--ui-expense-edge:#713b10;
+ --ui-danger:#ffacae;--ui-danger-soft:#4a2c33;
+ --ui-locked:#354a56;--ui-locked-text:#a8bdc5;--ui-locked-edge:#273c47;--ui-focus:#9bd0f6;
+ --blue:var(--ui-action-text);--green:var(--ui-success-text)
+}
+html,html[data-theme] body,html[data-theme] .app-workspace{background:var(--ui-page);color:var(--ui-ink)}
+html[data-theme] .app-topbar,html[data-theme] .bottom-navigation{background:var(--ui-raised);border-color:var(--ui-border)}
+html[data-theme] .bottom-navigation{box-shadow:0 -6px 22px #17353d09}
+html[data-theme] .app-brand,html[data-theme] .topbar-breadcrumb strong{color:var(--ui-ink)}
+html[data-theme] .brand-dot{color:var(--ui-success-text)}
+html[data-theme] .topbar-breadcrumb,html[data-theme] .app-footer{color:var(--ui-muted);border-color:var(--ui-border)}
+html[data-theme] .header-token{color:var(--ui-muted);background:var(--ui-raised)}
+html[data-theme] .xp-token{color:var(--ui-action-text);background:var(--ui-action-soft)}
+html[data-theme] .icon-btn{color:var(--ui-muted)}
+html[data-theme] .icon-btn:hover{background:var(--ui-action-soft);color:var(--ui-action-text)}
+html[data-theme] .user-avatar{background:var(--ui-action-soft);color:var(--ui-action-text);border-color:var(--ui-surface);box-shadow:0 0 0 1px var(--ui-border)}
+html[data-theme] .bottom-navigation a{color:var(--ui-muted)}
+html[data-theme] .bottom-navigation a:hover{background:var(--ui-action-soft);color:var(--ui-action-text)}
+html[data-theme] .bottom-navigation a.active{background:var(--ui-action-soft);color:var(--ui-action-text);box-shadow:inset 0 3px var(--ui-action-text)}
+html[data-theme] :is(.card,.simple-entry,.app-dialog){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-border)}
+html[data-theme] :is(input,textarea,select){background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-border)}
+html[data-theme] .btn-primary{background:var(--ui-action);border-color:var(--ui-action-edge);color:#fff}
+html[data-theme] .btn-primary:hover{background:var(--ui-action-hover)}
+html[data-theme] .btn-secondary{background:var(--ui-raised);color:var(--ui-action-text);border-color:var(--ui-border)}
+html[data-theme] .toast{background:var(--ui-action);color:#fff}
+html[data-theme] :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+
+/* Jornada: azul disponível/em andamento, verde concluído, cinza bloqueado. */
+html[data-theme] .trail-shell{--trail-paper:var(--ui-page);--trail-ink:var(--ui-ink);--trail-muted:var(--ui-muted);--trail-line:var(--ui-border);--trail-tint:var(--ui-raised);--trail-blue:var(--ui-action-text)}
+html[data-theme] .trail-current{background:var(--ui-action);color:#fff;box-shadow:0 5px 0 var(--ui-action-edge),0 10px 24px #12364212}
+html[data-theme] .trail-current small{color:#e2eef7}
+html[data-theme] .trail-current .icon-btn{color:#fff}
+html[data-theme] .trail-current .icon-btn:hover{background:#ffffff20}
+html[data-theme] .trail-node{background:var(--ui-action);color:#fff;box-shadow:0 7px 0 var(--ui-action-edge),0 10px 14px #244f5712}
+html[data-theme] .started .trail-node{background:var(--ui-action);box-shadow:0 7px 0 var(--ui-action-edge),0 0 0 5px var(--ui-action-soft)}
+html[data-theme] .done .trail-node{background:var(--ui-success);color:#fff;box-shadow:0 7px 0 var(--ui-success-edge),0 0 18px #32876014}
+html[data-theme] .locked .trail-node{background:var(--ui-locked);color:var(--ui-locked-text);border-color:var(--ui-raised);box-shadow:0 7px 0 var(--ui-locked-edge)}
+html[data-theme] .trail-stars{color:var(--ui-success-text);background:var(--ui-page)}
+html[data-theme] .trail-start{background:var(--ui-action-soft);color:var(--ui-action-text);border-color:var(--ui-border)}
+html[data-theme] .trail-start:after{background:var(--ui-action-soft);border-color:var(--ui-border)}
+html[data-theme] .trail-activity{background:transparent;color:var(--ui-ink)}
+html[data-theme] .trail-activity-card{background:var(--ui-surface);border-color:var(--ui-border);box-shadow:0 8px 28px #17353d08}
+html[data-theme] .trail-activity-card p{color:var(--ui-muted)}
+html[data-theme] .trail-options button,html[data-theme] .trail-activity input{background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-border)}
+html[data-theme] .trail-options button:hover{background:var(--ui-action-soft);border-color:var(--ui-action-text)}
+html[data-theme] :is(.trail-activity-card details,.trail-options button span,.trail-activity-icon){background:var(--ui-action-soft);color:var(--ui-action-text)}
+html[data-theme] .trail-coach{background:var(--ui-raised);border-color:var(--ui-border)}
+html[data-theme] .trail-coach span{color:var(--ui-action-text)}
+html[data-theme] .trail-coach p{color:var(--ui-muted)}
+html[data-theme] .trail-celebrate>p:first-of-type,html[data-theme] .trail-celebrate>.icon{color:var(--ui-success-text)}
+
+/* Planilha: o mesmo significado nos botões, resumos, listas e gráficos. */
+html[data-theme] .finance-friendly{--ff-paper:var(--ui-surface);--ff-ink:var(--ui-ink);--ff-muted:var(--ui-muted);--ff-line:var(--ui-border);--ff-tint:var(--ui-raised)}
+html[data-theme] .finance-friendly .finance-stat{background:var(--ui-surface);border-color:var(--ui-border)}
+html[data-theme] .finance-friendly .finance-stat>strong{color:var(--ui-ink)}
+html[data-theme] .finance-friendly .finance-stat-income{border-top:3px solid var(--ui-success-text)}
+html[data-theme] .finance-friendly .finance-stat-expense{border-top:3px solid var(--ui-expense-text)}
+html[data-theme] .finance-friendly .finance-stat-wallet{border-top:3px solid var(--ui-border)}
+html[data-theme] .finance-friendly .finance-stat-income>strong,html[data-theme] .finance-movement-value.income{color:var(--ui-success-text)}
+html[data-theme] .finance-friendly .finance-stat-expense>strong,html[data-theme] .finance-movement-value.expense{color:var(--ui-expense-text)}
+html[data-theme] .finance-friendly .finance-card-negative>strong{color:var(--ui-danger)}
+html[data-theme] .finance-friendly .finance-stat-icon{background:var(--ui-raised);color:var(--ui-muted)}
+html[data-theme] .finance-friendly .finance-stat-income .finance-stat-icon{background:var(--ui-success-soft);color:var(--ui-success-text)}
+html[data-theme] .finance-friendly .finance-stat-expense .finance-stat-icon{background:var(--ui-expense-soft);color:var(--ui-expense-text)}
+html[data-theme] .finance-add-income{background:var(--ui-success);border-color:var(--ui-success-edge)!important;color:#fff}
+html[data-theme] .finance-add-expense{background:var(--ui-expense);border-color:var(--ui-expense-edge)!important;color:#fff}
+html[data-theme] .finance-friendly .finance-month-picker{background:var(--ui-surface);border-color:var(--ui-border)}
+html[data-theme] .finance-friendly .finance-month-picker select{background:transparent;color:var(--ui-ink)}
+html[data-theme] .finance-friendly .finance-search{background:var(--ui-surface)}
+html[data-theme] .finance-friendly .finance-filters{background:var(--ui-raised)}
+html[data-theme] .finance-friendly .finance-filters button[aria-pressed=true]{background:var(--ui-action-soft);color:var(--ui-action-text)}
+html[data-theme] .finance-category-chart .finance-chart-track>span{background:var(--ui-expense-text)}
+html[data-theme] .finance-category-chart button[aria-pressed=true]{background:var(--ui-action-soft);border-color:var(--ui-action-text)}
+html[data-theme] .finance-category-active{background:var(--ui-action-soft);color:var(--ui-action-text)}
+html[data-theme] .finance-goal{background:var(--ui-surface)}
+html[data-theme] .finance-habit.earned{background:var(--ui-success-soft);border-color:var(--ui-success-text)}
+html[data-theme] .finance-habit.earned>span{color:var(--ui-success-text)}
+html[data-theme] .finance-friendly .finance-text-button,html[data-theme] .finance-category-active button{color:var(--ui-action-text)}
+html[data-theme] .finance-friendly .finance-form input,html[data-theme] .finance-friendly .finance-form select{background:var(--ui-surface);border-color:var(--ui-border);color:var(--ui-ink)}
+html[data-theme] .finance-category-picker [aria-pressed=true]{background:var(--ui-action-soft);border-color:var(--ui-action-text);color:var(--ui-action-text)}
+html[data-theme] .finance-friendly .finance-primary{background:var(--ui-action);color:#fff}
+html[data-theme] .finance-friendly .finance-secondary{background:var(--ui-raised);color:var(--ui-action-text);border-color:var(--ui-border)}
+html[data-theme] .finance-friendly .finance-danger{background:#b1363a;color:#fff}
+html[data-theme] .finance-friendly .finance-dialog .finance-form-error{color:var(--ui-danger)}
+html[data-theme] .finance-friendly input[aria-invalid=true]{border-color:var(--ui-danger)}
+
+/* Ferramentas adicionais seguem as mesmas superfícies e os mesmos estados. */
+html[data-theme] .money-planner,html[data-theme] .plan-allocation>div,html[data-theme] .plan-allocation>div:last-child{background:var(--ui-surface);border-color:var(--ui-border)}
+html[data-theme] :is(.plan-inputs label,.plan-inputs input,.plan-inputs select,.plan-reserve-goal strong,.plan-allocation strong,.plan-allocation>div:last-child strong,.plan-reserve-goal>div>span){color:var(--ui-ink)}
+html[data-theme] :is(.plan-hint,.plan-guide p,.plan-allocation span,.plan-allocation small,.plan-reserve-goal>p,.plan-reserve-goal>small,.plan-bottom p){color:var(--ui-muted)}
+html[data-theme] :is(.plan-range-label>strong,.plan-bottom a,.plan-money-field>span){color:var(--ui-action-text)}
+html[data-theme] .plan-inputs input,html[data-theme] .plan-inputs select{background:var(--ui-surface);border-color:var(--ui-border)}
+html[data-theme] .plan-notice{background:var(--ui-success-soft);color:var(--ui-success-text)}
+html[data-theme] .plan-notice.attention{background:var(--ui-danger-soft);color:var(--ui-danger)}
+html[data-theme] progress{accent-color:var(--ui-action)}
+html[data-theme] progress::-webkit-progress-bar{background:var(--ui-border)}
+html[data-theme] progress::-webkit-progress-value{background:var(--ui-action)}
+html[data-theme] .progress-track>span{background:var(--ui-action)}
